@@ -32,6 +32,7 @@ import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.StyleSpan;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.Choreographer;
 import android.view.Display;
 import android.view.DisplayCutout;
@@ -204,7 +205,12 @@ public class MainActivity extends Activity {
         scrollContent.addView(statsTabView);
         scrollContent.addView(gamesTabView);
         scrollContent.addView(aboutTabView);
-        mainScroll.addView(scrollContent);
+        int maxContentWidth = getResources().getConfiguration().screenWidthDp >= 600
+            ? dp(560) : ViewGroup.LayoutParams.MATCH_PARENT;
+        FrameLayout.LayoutParams scrollLp = new FrameLayout.LayoutParams(
+            maxContentWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
+        scrollLp.gravity = Gravity.CENTER_HORIZONTAL;
+        mainScroll.addView(scrollContent, scrollLp);
 
         root.addView(mainScroll, new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -362,7 +368,12 @@ public class MainActivity extends Activity {
             row.addView(item, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         }
 
-        bar.addView(row);
+        int maxNavWidth = getResources().getConfiguration().screenWidthDp >= 600
+            ? dp(560) : ViewGroup.LayoutParams.MATCH_PARENT;
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+            maxNavWidth, ViewGroup.LayoutParams.WRAP_CONTENT);
+        rowLp.gravity = Gravity.CENTER_HORIZONTAL;
+        bar.addView(row, rowLp);
         return bar;
     }
 
@@ -423,12 +434,12 @@ public class MainActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(2), 0, 0, dp(12));
+        bar.setPadding(dp(2), 0, 0, dp(10));
 
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.ic_zx_logo);
         logo.setContentDescription(getString(R.string.app_name));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(42), dp(42));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), dp(40));
         lp.rightMargin = dp(12);
         bar.addView(logo, lp);
 
@@ -454,8 +465,8 @@ public class MainActivity extends Activity {
         btn.setFocusable(true);
         btn.setClickable(true);
         btn.setOnClickListener(l);
-        btn.addView(UiHelper.icon(this, iconRes, 0xFFE2E8F0, 23),
-            new FrameLayout.LayoutParams(dp(23), dp(23), Gravity.CENTER));
+        btn.addView(UiHelper.icon(this, iconRes, 0xFFE2E8F0, 22),
+            new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
         btn.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
         return btn;
     }
@@ -463,11 +474,11 @@ public class MainActivity extends Activity {
     private View buildRefreshRateCard() {
         LinearLayout card = UiHelper.card(this);
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{0xFF0F213E, 0xFF0E1728, 0xFF0B1424});
+            new int[]{0xFF102444, 0xFF0E1729, 0xFF0B1322});
         bg.setCornerRadius(dp(22));
-        bg.setStroke(dp(1), 0xFF213C66);
+        bg.setStroke(dp(1), 0xFF223F6B);
         card.setBackground(bg);
-        card.setPadding(dp(12), dp(14), dp(16), dp(14));
+        card.setPadding(dp(12), dp(14), dp(14), dp(14));
         card.setLayoutParams(UiHelper.matchWrap(this, 6));
 
         LinearLayout split = new LinearLayout(this);
@@ -480,10 +491,11 @@ public class MainActivity extends Activity {
         left.setGravity(Gravity.CENTER_HORIZONTAL);
         left.setPadding(dp(4), dp(4), dp(4), dp(4));
         left.setBackground(UiHelper.ripple(this, null, 18));
+        left.setContentDescription(getString(R.string.dash_display_refresh_rate));
         left.setOnClickListener(v -> showRefreshRateSheet(false));
 
         gaugeView = new RefreshRateGaugeView(this);
-        left.addView(gaugeView, new LinearLayout.LayoutParams(dp(140), dp(130)));
+        left.addView(gaugeView, new LinearLayout.LayoutParams(dp(134), dp(126)));
 
         TextView rateCaption = UiHelper.text(this, getString(R.string.dash_display_refresh_rate),
             12f, 0xFFB6C3D8, UiHelper.TF_MEDIUM);
@@ -493,14 +505,14 @@ public class MainActivity extends Activity {
         rateCaption.setPadding(0, dp(2), 0, dp(2));
         left.addView(rateCaption);
 
-        split.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.48f));
+        split.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.49f));
 
         // Vertical separator
         View sep = new View(this);
-        sep.setBackgroundColor(0xFF21314A);
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(Math.max(1, dp(1)), dp(116));
-        slp.leftMargin = dp(8);
-        slp.rightMargin = dp(14);
+        sep.setBackgroundColor(0xFF21324D);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(Math.max(1, dp(1)), dp(112));
+        slp.leftMargin = dp(6);
+        slp.rightMargin = dp(12);
         split.addView(sep, slp);
 
         // Right column: Separate real FPS readout + live sparkline graph
@@ -509,6 +521,7 @@ public class MainActivity extends Activity {
         right.setGravity(Gravity.CENTER_VERTICAL);
         right.setPadding(dp(4), dp(6), dp(4), dp(6));
         right.setBackground(UiHelper.ripple(this, null, 16));
+        right.setContentDescription(getString(R.string.dash_fps_label));
         right.setOnClickListener(v -> startActivity(new Intent(this, FpsTesterActivity.class)));
 
         TextView fpsLabel = UiHelper.text(this, getString(R.string.dash_fps_label),
@@ -516,18 +529,20 @@ public class MainActivity extends Activity {
         right.addView(fpsLabel);
 
         liveFpsValue = UiHelper.text(this, getString(R.string.dash_fps_measuring),
-            29f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+            27f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
         liveFpsValue.setSingleLine(true);
+        liveFpsValue.setAutoSizeTextTypeUniformWithConfiguration(18, 27, 1, TypedValue.COMPLEX_UNIT_SP);
         liveFpsValue.setPadding(0, dp(4), 0, 0);
-        right.addView(liveFpsValue);
+        right.addView(liveFpsValue, new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         fpsGraphView = new FpsGraphView(this);
         LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(56));
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(54));
         glp.topMargin = dp(10);
         right.addView(fpsGraphView, glp);
 
-        split.addView(right, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.52f));
+        split.addView(right, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.51f));
         card.addView(split);
         return card;
     }
@@ -545,7 +560,7 @@ public class MainActivity extends Activity {
         card.setLayoutParams(UiHelper.matchWrap(this, 12));
 
         serviceBadge = new FrameLayout(this);
-        serviceBadge.setBackground(UiHelper.pillBg(this, 0xFF10B981, 0xFF34D399, 99));
+        serviceBadge.setBackground(UiHelper.pillBg(this, 0xFF0E9F6E, 0xFF34D399, 99));
         serviceBadgeIcon = UiHelper.icon(this, R.drawable.ui_check, Color.WHITE, 20);
         serviceBadge.addView(serviceBadgeIcon, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(42), dp(42));
@@ -556,8 +571,12 @@ public class MainActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         serviceTitle = UiHelper.text(this, "", 15.5f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        serviceTitle.setMaxLines(2);
+        serviceTitle.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(serviceTitle);
         serviceSub = UiHelper.text(this, "", 12.5f, 0xFF9FB0C7, UiHelper.TF_REGULAR);
+        serviceSub.setMaxLines(2);
+        serviceSub.setEllipsize(TextUtils.TruncateAt.END);
         serviceSub.setPadding(0, dp(3), 0, 0);
         col.addView(serviceSub);
         card.addView(col);
@@ -613,7 +632,14 @@ public class MainActivity extends Activity {
         ((LinearLayout.LayoutParams) vac.getLayoutParams()).leftMargin = dp(2);
         viewAll.addView(vac);
         viewAll.setOnClickListener(v -> {
-            setGamesFilter(FILTER_GAMES);
+            boolean hasGames = false;
+            for (AppEntry e : allApps) {
+                if (e.isGame) {
+                    hasGames = true;
+                    break;
+                }
+            }
+            setGamesFilter(hasGames ? FILTER_GAMES : FILTER_ALL);
             switchTab(TAB_GAMES);
         });
         head.addView(viewAll);
@@ -795,6 +821,7 @@ public class MainActivity extends Activity {
 
         TextView label = UiHelper.text(this, getString(labelRes), 11f, 0xFFD5DFED, UiHelper.TF_MEDIUM);
         label.setGravity(Gravity.CENTER_HORIZONTAL);
+        label.setMinLines(2);
         label.setMaxLines(2);
         label.setEllipsize(TextUtils.TruncateAt.END);
         label.setLineSpacing(dp(2), 1f);
@@ -803,7 +830,7 @@ public class MainActivity extends Activity {
         tlp.topMargin = dp(8);
         tile.addView(label, tlp);
 
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(96), 1f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         if (rightMargin) lp.rightMargin = dp(8);
         tile.setLayoutParams(lp);
         return tile;
@@ -842,7 +869,7 @@ public class MainActivity extends Activity {
             } else if (svcRunning) {
                 serviceTitle.setText(R.string.service_running_title);
                 serviceSub.setText(getString(R.string.service_running_sub, activeHz));
-                serviceBadge.setBackground(UiHelper.pillBg(this, 0xFF10B981, 0xFF34D399, 99));
+                serviceBadge.setBackground(UiHelper.pillBg(this, 0xFF0E9F6E, 0xFF34D399, 99));
                 serviceBadgeIcon.setImageResource(R.drawable.ui_check);
                 serviceBadgeIcon.setImageTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
             } else {
@@ -851,6 +878,9 @@ public class MainActivity extends Activity {
                 serviceBadge.setBackground(UiHelper.pillBg(this, 0xFF0EA5E9, 0xFF38BDF8, 99));
                 serviceBadgeIcon.setImageResource(R.drawable.ui_zap);
                 serviceBadgeIcon.setImageTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
+            }
+            if (autoSwitch != null) {
+                autoSwitch.setContentDescription(serviceTitle.getText());
             }
         }
 

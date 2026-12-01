@@ -18,6 +18,8 @@ public class FpsGraphView extends View {
     private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint dotGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path linePath = new Path();
     private final Path fillPath = new Path();
     private final float density;
@@ -27,7 +29,7 @@ public class FpsGraphView extends View {
         density = ctx.getResources().getDisplayMetrics().density;
 
         linePaint.setStyle(Paint.Style.STROKE);
-        linePaint.setStrokeWidth(2.2f * density);
+        linePaint.setStrokeWidth(2.1f * density);
         linePaint.setStrokeCap(Paint.Cap.ROUND);
         linePaint.setStrokeJoin(Paint.Join.ROUND);
         linePaint.setColor(0xFF22D3EE);
@@ -37,6 +39,12 @@ public class FpsGraphView extends View {
         gridPaint.setStyle(Paint.Style.STROKE);
         gridPaint.setStrokeWidth(1f * density);
         gridPaint.setColor(0x1E94A3B8);
+
+        dotGlowPaint.setStyle(Paint.Style.FILL);
+        dotGlowPaint.setColor(0x4422D3EE);
+
+        dotPaint.setStyle(Paint.Style.FILL);
+        dotPaint.setColor(0xFF38BDF8);
     }
 
     public void addSample(float fps) {
@@ -76,13 +84,15 @@ public class FpsGraphView extends View {
         float h = getHeight();
         if (w <= 0f || h <= 0f) return;
 
-        float padTop = 4f * density;
+        float padTop = 5f * density;
         float padBottom = 3f * density;
+        float padEnd = 4f * density;
+        float plotW = Math.max(1f, w - padEnd);
         float plotH = Math.max(1f, h - padTop - padBottom);
         float baseY = h - padBottom;
 
         // Subtle baseline when waiting for enough real samples
-        canvas.drawLine(0f, baseY, w, baseY, gridPaint);
+        canvas.drawLine(0f, baseY, plotW, baseY, gridPaint);
         if (count < 2) {
             return;
         }
@@ -101,7 +111,9 @@ public class FpsGraphView extends View {
         linePath.reset();
         fillPath.reset();
 
-        float stepX = w / (float) Math.max(1, count - 1);
+        float stepX = plotW / (float) Math.max(1, count - 1);
+        float lastX = 0f;
+        float lastY = baseY;
         for (int i = 0; i < count; i++) {
             float x = i * stepX;
             float norm = Math.max(0f, Math.min(1f, (samples[i] - low) / (high - low)));
@@ -114,11 +126,15 @@ public class FpsGraphView extends View {
                 linePath.lineTo(x, y);
                 fillPath.lineTo(x, y);
             }
+            lastX = x;
+            lastY = y;
         }
-        fillPath.lineTo((count - 1) * stepX, baseY);
+        fillPath.lineTo(lastX, baseY);
         fillPath.close();
 
         canvas.drawPath(fillPath, fillPaint);
         canvas.drawPath(linePath, linePaint);
+        canvas.drawCircle(lastX, lastY, 4.2f * density, dotGlowPaint);
+        canvas.drawCircle(lastX, lastY, 2.2f * density, dotPaint);
     }
 }

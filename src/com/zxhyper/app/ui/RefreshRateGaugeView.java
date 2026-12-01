@@ -34,7 +34,7 @@ public class RefreshRateGaugeView extends View {
         super(ctx);
         density = ctx.getResources().getDisplayMetrics().density;
 
-        float stroke = 11.5f * density;
+        float stroke = 10.5f * density;
         trackPaint.setStyle(Paint.Style.STROKE);
         trackPaint.setStrokeWidth(stroke);
         trackPaint.setStrokeCap(Paint.Cap.ROUND);
@@ -44,12 +44,12 @@ public class RefreshRateGaugeView extends View {
         arcPaint.setStrokeWidth(stroke);
         arcPaint.setStrokeCap(Paint.Cap.ROUND);
 
-        valuePaint.setTextSize(40f * density);
+        valuePaint.setTextSize(38f * density);
         valuePaint.setTypeface(UiHelper.TF_BOLD);
         valuePaint.setColor(UiHelper.COL_TEXT);
         valuePaint.setTextAlign(Paint.Align.CENTER);
 
-        unitPaint.setTextSize(19f * density);
+        unitPaint.setTextSize(18f * density);
         unitPaint.setTypeface(UiHelper.TF_MEDIUM);
         unitPaint.setColor(0xFFCBD5E1);
         unitPaint.setTextAlign(Paint.Align.CENTER);
@@ -84,8 +84,15 @@ public class RefreshRateGaugeView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
-        float pad = 11f * density;
-        float size = Math.min(w, h) - pad * 2f;
+        float minDim = Math.max(1f, Math.min(w, h));
+        float stroke = Math.max(7f * density, minDim * 0.088f);
+        trackPaint.setStrokeWidth(stroke);
+        arcPaint.setStrokeWidth(stroke);
+        valuePaint.setTextSize(minDim * 0.305f);
+        unitPaint.setTextSize(minDim * 0.142f);
+
+        float pad = stroke * 0.65f + 3f * density;
+        float size = minDim - pad * 2f;
         float left = (w - size) / 2f;
         float top = (h - size) / 2f;
         oval.set(left, top, left + size, top + size);
@@ -120,10 +127,11 @@ public class RefreshRateGaugeView extends View {
 
         float cx = getWidth() / 2f;
         float cy = getHeight() / 2f;
+        float minDim = Math.min(getWidth(), getHeight());
 
         String numStr = targetHz > 0 ? String.valueOf(targetHz) : "--";
-        canvas.drawText(numStr, cx, cy + (4f * density), valuePaint);
-        canvas.drawText("Hz", cx, cy + (30f * density), unitPaint);
+        canvas.drawText(numStr, cx, cy + (minDim * 0.045f), valuePaint);
+        canvas.drawText("Hz", cx, cy + (minDim * 0.225f), unitPaint);
     }
 
     @Override

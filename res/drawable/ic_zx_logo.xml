@@ -6,43 +6,43 @@
     android:viewportWidth="40"
     android:viewportHeight="40">
     <!-- Angular Z -->
-    <path android:pathData="M3.5,9.5 L18.5,9.5 L8.5,26.2 L16,26.2 L14,30.2 L2.8,30.2 L12.5,13.5 L3.5,13.5 Z">
+    <path android:pathData="M3.0,9.2 L18.8,9.2 L9.2,26.6 L17.2,26.6 L15.0,30.8 L2.4,30.8 L12.0,13.4 L3.0,13.4 Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startX="3"
-                android:startY="10"
-                android:endX="24"
-                android:endY="30"
+                android:startX="2.4"
+                android:startY="9.2"
+                android:endX="18.8"
+                android:endY="30.8"
                 android:type="linear">
                 <item android:offset="0" android:color="#00E5FF" />
-                <item android:offset="0.65" android:color="#22D3EE" />
+                <item android:offset="0.6" android:color="#22D3EE" />
                 <item android:offset="1" android:color="#3B82F6" />
             </gradient>
         </aapt:attr>
     </path>
-    <!-- X forward slash (cyan -> blue) -->
-    <path android:pathData="M17.8,30.2 L22.5,30.2 L36.8,9.5 L32.1,9.5 Z">
+    <!-- X forward slash (cyan -> blue -> indigo) -->
+    <path android:pathData="M17.6,30.8 L22.6,30.8 L36.6,9.2 L31.6,9.2 Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startX="18"
-                android:startY="30"
-                android:endX="37"
-                android:endY="9.5"
+                android:startX="17.6"
+                android:startY="30.8"
+                android:endX="36.6"
+                android:endY="9.2"
                 android:type="linear">
                 <item android:offset="0" android:color="#22D3EE" />
-                <item android:offset="0.5" android:color="#3B82F6" />
+                <item android:offset="0.52" android:color="#3B82F6" />
                 <item android:offset="1" android:color="#6366F1" />
             </gradient>
         </aapt:attr>
     </path>
     <!-- X back slash (electric blue -> purple) -->
-    <path android:pathData="M20,9.5 L24.8,9.5 L37.2,30.2 L32.4,30.2 Z">
+    <path android:pathData="M20.8,9.2 L25.8,9.2 L37.6,30.8 L32.6,30.8 Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:startX="20"
-                android:startY="9.5"
-                android:endX="37"
-                android:endY="30.2"
+                android:startX="20.8"
+                android:startY="9.2"
+                android:endX="37.6"
+                android:endY="30.8"
                 android:type="linear">
                 <item android:offset="0" android:color="#2563EB" />
                 <item android:offset="0.55" android:color="#6366F1" />
