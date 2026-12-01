@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Inicio -->
+    <string name="main_device_line">%1$s · Android %2$s · hasta %3$dHz</string>
+    <string name="main_caption">Tasa de refresco para tus juegos seleccionados</string>
+    <string name="chip_active">Activo</string>
+    <string name="chip_manual">Modo manual</string>
+    <string name="chip_pk_missing">Falta PowerKeeper</string>
+    <plurals name="apps_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="set_bg_title">Forzar en segundo plano</string>
+    <string name="set_bg_sub">Se reenvía cada 15 s mientras la pantalla está encendida</string>
+    <string name="set_add_title">Añadir juegos automáticamente</string>
+    <string name="set_add_sub">Los juegos nuevos se añaden solos</string>
+    <string name="tool_tester">Comprobar anulación</string>
+    <string name="tool_tester_sub">Detalles y reporte</string>
+    <string name="tool_log">Registro</string>
+    <string name="tool_log_show">Ver envíos</string>
+    <string name="tool_log_hide">Ocultar envíos</string>
+    <string name="log_title">Envíos a PowerKeeper</string>
+    <string name="apps_title">Apps</string>
+    <string name="apps_selected">%d seleccionadas</string>
+    <string name="search_hint">Buscar apps o nombres de paquete</string>
+    <string name="filter_all">Todas</string>
+    <string name="filter_selected">Seleccionadas</string>
+    <string name="filter_games">Juegos</string>
+    <string name="limit_note">ZXHyper desbloquea la pantalla, pero cada juego tiene su propio límite. Los juegos marcados 60 MAX se quedan en 60 FPS hagas lo que hagas. Activa también la opción de FPS altos dentro del juego. Mantén pulsado un juego para ver consejos, elegir su propia tasa o informar cómo funciona.</string>
+    <string name="loading_apps">Cargando apps instaladas…</string>
+    <string name="no_match">Ninguna app coincide</string>
+    <string name="tip_keep_running">Consejo: en Información de la app, activa el Inicio automático y pon el Ahorro de batería en Sin restricciones para que HyperOS no cierre ZXHyper.</string>
+    <string name="last_sent">Último envío: %1$dHz a %2$d apps a las %3$s</string>
+    <string name="pk_not_found_long">No se encontró PowerKeeper. Es posible que esta ROM no admita el ajuste.</string>
+    <string name="btn_sent">%1$dHz enviados a %2$d apps</string>
+    <string name="btn_pk_not_found">No se encontró PowerKeeper</string>
+    <string name="btn_apply">Aplicar %dHz ahora</string>
+
+    <!-- Avisos -->
+    <string name="health_battery_title">El ahorro de batería puede detener ZXHyper</string>
+    <string name="health_battery_body">HyperOS puede cerrar ZXHyper en segundo plano y tus juegos vuelven a 60. Quita los límites de batería para que siga funcionando.</string>
+    <string name="health_killed_title">ZXHyper se detuvo en segundo plano</string>
+    <string name="health_killed_body">HyperOS lo cerró mientras no estabas. Permite el Inicio automático y quita los límites de batería para que siga funcionando. Ya está funcionando otra vez.</string>
+    <string name="health_fix_battery">Quitar límites</string>
+    <string name="health_autostart">Inicio automático</string>
+    <string name="health_dismiss">Cerrar</string>
+
+    <!-- Diálogo de juego -->
+    <string name="dlg_tip_unknown">Aún no hay datos de compatibilidad. Revisa las opciones de pantalla o FPS de la aplicación.</string>
+    <string name="dlg_rate_title">Tasa de refresco para este juego</string>
+    <string name="dlg_rate_default">Predeterminada (%dHz)</string>
+    <string name="dlg_report">Informar cómo funciona</string>
+    <string name="dlg_close">Cerrar</string>
+    <string name="report_q">¿%s funcionó a más de 60 FPS?</string>
+    <string name="report_yes">Sí, 90/120 funciona</string>
+    <string name="report_no">No, se queda en 60</string>
+    <string name="report_unsure">No estoy seguro</string>
+    <string name="game_rate_saved">%1$s usará %2$dHz</string>
+    <string name="game_rate_default">%s usa la tasa principal</string>
+
+    <!-- Acerca de -->
+    <string name="about_title">Acerca de</string>
+    <string name="about_version">Versión %s</string>
+    <string name="about_desc">Desbloquea tasas de refresco altas en juegos para móviles Xiaomi, Redmi y POCO. Le pide a PowerKeeper la tasa que elijas, así que el refresco adaptable y la batería no cambian en el resto del sistema. Sin root, sin PC.</string>
+    <string name="about_section_app">App</string>
+    <string name="about_update">Buscar actualizaciones</string>
+    <string name="about_update_sub">Tienes la v%s</string>
+    <string name="about_faq">Preguntas y lista de juegos</string>
+    <string name="about_faq_sub">Por qué algunos juegos se quedan en 60 y cuáles suben más</string>
+    <string name="about_source">Código fuente</string>
+    <string name="about_report">Informar de un error o de tu dispositivo</string>
+    <string name="about_report_sub">Abre un formulario en GitHub</string>
+    <string name="about_section_running">Mantenerlo activo</string>
+    <string name="about_appinfo">Abrir Información de la app</string>
+    <string name="about_appinfo_sub">Activa el Inicio automático y pon el Ahorro de batería en Sin restricciones para que HyperOS no detenga ZXHyper.</string>
+    <string name="about_guide">Guía de configuración</string>
+    <string name="about_guide_sub">Volver a ver la guía inicial</string>
+    <string name="about_section_attribution">Atribución</string>
+    <string name="about_upstream_title">Basado en Hyper120</string>
+    <string name="about_upstream_sub">Proyecto original de Rohan Reyes · Ver repositorio original</string>
+    <string name="about_section_support">Apoyo</string>
+    <string name="about_coffee">Invítame a un café</string>
+    <string name="about_coffee_sub">ZXHyper es gratis. Las propinas mantienen las actualizaciones.</string>
+    <string name="about_footer">ZXHyper · Evolucionado de Hyper120 por Rohan Reyes</string>
+    <string name="upd_checking">Buscando versiones en GitHub…</string>
+    <string name="upd_available">La v%s está disponible. Toca para descargar.</string>
+    <string name="upd_current">Estás al día (v%s)</string>
+    <string name="upd_failed">No se pudo conectar con GitHub. Toca para abrir Releases.</string>
+
+    <!-- Probador de FPS -->
+    <string name="tester_title">Comprobar anulación</string>
+    <string name="tester_measuring">Midiendo…</string>
+    <string name="tester_keep_open">Mantén esta pantalla abierta unos segundos.</string>
+    <string name="tester_test_at">Probar a</string>
+    <string name="tester_motion">Vista de movimiento</string>
+    <string name="stat_display">Modo de pantalla</string>
+    <string name="stat_testing">Probando a</string>
+    <string name="stat_panel">Máx. del panel</string>
+    <string name="stat_pk">PowerKeeper</string>
+    <string name="found">Encontrado</string>
+    <string name="missing">Falta</string>
+    <string name="tester_reapply">Reaplicar %dHz</string>
+    <string name="tester_copy">Copiar informe</string>
+    <string name="tester_report">Informar</string>
+    <string name="tester_note">Esta pantalla mide los fotogramas que el sistema entrega realmente a ZXHyper. Los juegos también tienen su propio ajuste de FPS, así que ponlo en Alto/Ultra o 120 dentro del juego.</string>
+    <string name="tester_measuring_at">Midiendo a %d Hz…</string>
+    <string name="tester_sent_self">Se envió el ajuste de %dHz al propio ZXHyper. Mantén esta pantalla abierta unos segundos.</string>
+    <string name="v_not_supported">No compatible</string>
+    <string name="v_not_supported_body">PowerKeeper no está instalado, así que esta ROM no puede recibir el ajuste.</string>
+    <string name="v_testing60">Probando 60 Hz</string>
+    <string name="v_testing60_body">Elige una tasa más alta abajo para comprobar si se quita el límite.</string>
+    <string name="v_works">%d Hz funciona</string>
+    <string name="v_works_body">ZXHyper midió %1$d FPS al solicitar %2$d Hz. Comprueba los FPS durante la partida.</string>
+    <string name="v_clamped">Limitado a %d</string>
+    <string name="v_clamped_body">Modo de pantalla: %1$d Hz. Objetivo: %2$d Hz. Consulta los FPS de prueba arriba.</string>
+    <string name="copied">Informe copiado</string>
+
+    <!-- Servicio + mosaico -->
+    <string name="notif_channel">ZXHyper en segundo plano</string>
+    <string name="notif_title">ZXHyper activo (%dHz)</string>
+    <string name="notif_text">Manteniendo tus juegos a %dHz</string>
+    <string name="tile_sub">%1$dHz · %2$d apps</string>
+    <string name="tile_off">Apagado</string>
+
+    <!-- Guía inicial -->
+    <string name="ob_skip">Omitir</string>
+    <string name="ob_next">Siguiente</string>
+    <string name="ob_done">Empezar</string>
+    <string name="ob1_title">Juegos fluidos, batería normal</string>
+    <string name="ob1_body">HyperOS limita muchos juegos a 60Hz. ZXHyper quita ese límite solo en los juegos que elijas. Todo lo demás mantiene el refresco adaptable, así que la batería dura lo mismo. Sin root, sin PC.</string>
+    <string name="ob2_title">Cada juego tiene su propio límite</string>
+    <string name="ob2_body">ZXHyper desbloquea la pantalla, pero el juego decide cuántos fotogramas dibuja. Algunos nunca pasan de 60. Otros solo ofrecen 120 en sus propios ajustes, a menudo solo en móviles aprobados por el desarrollador. Busca estas etiquetas en la lista de apps:</string>
+    <string name="ob2_tag120">Puede pasar de 60. Actívalo en los ajustes gráficos del juego.</string>
+    <string name="ob2_tag90">Puede llegar a 90.</string>
+    <string name="ob2_tag60">El juego se queda en 60. Nada puede hacerlo más rápido.</string>
+    <string name="ob3_title">Mantenlo activo</string>
+    <string name="ob3_body">HyperOS cierra las apps en segundo plano con frecuencia. Haz estos pasos para que ZXHyper siga funcionando al salir de la app.</string>
+    <string name="ob3_battery">1. Ahorro de batería: Sin restricciones</string>
+    <string name="ob3_battery_done">✓ Límites de batería quitados</string>
+    <string name="ob3_battery_hint">Abre Información de la app. Toca Ahorro de batería y elige Sin restricciones.</string>
+    <string name="ob3_autostart">2. Permitir inicio automático</string>
+    <string name="ob3_autostart_hint">Busca ZXHyper en la lista y actívalo.</string>
+
+    <!-- Widget -->
+    <string name="widget_desc">Tasa objetivo, encendido/apagado y cambio rápido de tasa</string>
+    <string name="widget_status_on">Activo</string>
+    <string name="widget_status_off">Apagado</string>
+    <string name="widget_turn_on">Encender</string>
+    <string name="widget_turn_off">Apagar</string>
+    <string name="about_widget">Añadir widget a la pantalla de inicio</string>
+    <string name="about_widget_sub">O mantén pulsada la pantalla de inicio, toca Widgets y busca ZXHyper. Verás una vista previa antes de añadirlo.</string>
+    <string name="widget_pin_manual">Mantén pulsada la pantalla de inicio, toca Widgets y busca ZXHyper.</string>
+    <string name="widget_perm_title">Permite “Accesos directos en la pantalla de inicio”</string>
+    <string name="widget_perm_body">HyperOS no deja añadir widgets hasta que ZXHyper tenga este permiso. Toca Abrir permisos, busca Accesos directos en la pantalla de inicio y ponlo en Permitir. Luego vuelve y toca Añadir widget otra vez.</string>
+    <string name="widget_perm_open">Abrir permisos</string>
+    <string name="widget_perm_manual">Añadirlo desde la pantalla de inicio</string>
+
+    <!-- Phone refresh-rate setting -->
+    <string name="health_refresh_title">El teléfono indica un ajuste de 60 Hz</string>
+    <string name="health_refresh_body">Elige la frecuencia más alta disponible en Ajustes → Pantalla → Tasa de refresco y pulsa Aplicar.</string>
+    <string name="health_open_display">Abrir ajustes de pantalla</string>
+    <string name="ob3_refresh">3. Tasa de refresco: 120Hz</string>
+    <string name="ob3_refresh_done">✓ Tasa de refresco: %dHz</string>
+    <string name="ob3_refresh_hint">Elige la frecuencia más alta disponible en Ajustes → Pantalla → Tasa de refresco y pulsa Aplicar.</string>
+    <string name="v_clamped_refresh">En Ajustes → Pantalla → Tasa de refresco, elige la opción más alta disponible.</string>
+
+    <!-- v4.3: rate options + before-you-play -->
+    <string name="main_caption_high">Los juegos necesitan soporte de %1$dHz para llegar a %1$d FPS. La mayoría se queda en 120.</string>
+    <string name="rate_locked">Tu móvil está a %1$dHz. Primero pon Ajustes → Pantalla → Tasa de refresco en %2$dHz.</string>
+    <string name="ob2_before">Antes de jugar</string>
+    <string name="ob2_need_screen">Tu pantalla debe soportar 120Hz</string>
+    <string name="ob2_need_screen_ok">Tu pantalla llega hasta %dHz ✓. Pon también Ajustes → Pantalla → Tasa de refresco en la opción más alta.</string>
+    <string name="ob2_need_screen_low">Tu pantalla solo llega a %dHz, así que los juegos no pueden ir más alto en este móvil.</string>
+    <string name="ob2_set_game">Pon 120 FPS dentro de cada juego</string>
+    <string name="ob2_set_game_body">En los ajustes gráficos del juego, elige 120 FPS o la opción más alta (p. ej. MLBB → Ultra, CODM → Max). Si un juego solo ofrece 60, se queda en 60.</string>
+    <string name="ob2_understand">Entendido</string>
+    <string name="ob2_understood">Entendido</string>
+    <string name="ob2_understand_first">Toca “Entendido” para continuar</string>
+
+    <!-- v4.3: tester, FAQ, guide redesign -->
+    <string name="tester_pacing">El %d%% de los fotogramas llegó a tiempo en los últimos 2 segundos.</string>
+    <string name="faq_title">¿Dudas? Lee esto primero</string>
+    <string name="faq_sub">%d respuestas rápidas · toca para abrir</string>
+    <string name="faq_more">FAQ completa y lista de juegos →</string>
+    <string name="ob1_sub">Desbloquea 90 / 120Hz en los juegos que elijas. Todo lo demás sigue igual.</string>
+    <string name="ob1_demo">Mismo movimiento, el doble de fotogramas</string>
+    <string name="ob1_chip_root">Sin root</string>
+    <string name="ob1_chip_pc">Sin PC</string>
+    <string name="ob1_chip_battery">Cuida la batería</string>
+    <string name="ob2_sub">Dos cosas deciden tus FPS.</string>
+    <string name="ob2_req_screen">Pantalla de 90 Hz o más</string>
+    <string name="ob2_req_screen_ok">La tuya: hasta %dHz ✓</string>
+    <string name="ob2_req_screen_low">La tuya: solo %dHz ✕</string>
+    <string name="ob2_req_game">FPS máximos en el juego</string>
+    <string name="ob2_req_game_hint">Elige Ultra / Máx / 120 en sus ajustes</string>
+    <string name="ob2_tags_title">Etiquetas en la lista</string>
+    <string name="ob2_cap120">Puede ir a 120</string>
+    <string name="ob2_cap90">Se queda en 90</string>
+    <string name="ob2_cap60">Fijo en 60</string>
+    <string name="ob3_sub">Para que HyperOS no detenga ZXHyper.</string>
+    <string name="ob3_s_refresh">Elige la tasa de refresco más alta en Ajustes de pantalla</string>
+    <string name="ob3_s_battery">Ahorro de batería: Sin restricciones</string>
+    <string name="ob3_s_autostart">Permitir inicio automático</string>
+    <string name="ob3_open">Abrir</string>
+    <string name="ob3_done">Listo</string>
+    <string name="ob3_need120">Elige una tasa de refresco alta para continuar</string>
+    <string name="ob3_no120">Esta pantalla necesita 90 Hz o más</string>
+    <string name="wn_title">Actualizado a v%s</string>
+    <string name="wn_kept">Tus juegos y ajustes se mantienen. No se ha reiniciado nada.</string>
+    <string name="wn_new">Novedades</string>
+    <string name="wn_tester">Resultados de Aplicar más claros</string>
+    <string name="wn_faq">Preguntas frecuentes en la configuración</string>
+    <string name="wn_rates">Mejor detección de 144 Hz y más</string>
+    <string name="wn_check">Botón de ajustes en cada juego</string>
+    <string name="wn_next">Ahora, revisa los ajustes de pantalla y del juego.</string>
+    <string name="check_running">Comprobando %dHz…</string>
+    <string name="check_ok">%dHz funciona</string>
+    <string name="check_ok_body">Tu móvil cambió a %1$dHz. Los juegos llegan a %1$d FPS si el juego lo soporta.</string>
+    <string name="check_fail_title">La pantalla se quedó en %1$d Hz, no %2$d</string>
+    <string name="check_fail_title_unknown">No se pudo confirmar %d Hz</string>
+    <string name="check_fail_refresh">La tasa de refresco del móvil está demasiado baja. Pon Ajustes → Pantalla → Tasa de refresco en la opción más alta y vuelve a tocar Aplicar.</string>
+    <string name="check_fail_body">Vuelve a pulsar Aplicar. Si la prueba sigue por debajo de la frecuencia solicitada, envía un informe de compatibilidad.</string>
+    <string name="check_retry">Reintentar</string>
+    <string name="check_report">Reportar en GitHub</string>
+    <string name="check_faq">Ver la FAQ</string>
+    <string name="check_badge">Cambiado a %dHz</string>
+    <string name="check_verified">Prueba de pantalla superada</string>
+    <string name="check_measured">Prueba de ZXHyper: %.1f FPS</string>
+    <string name="check_caption">Los juegos llegan a %d FPS si el juego lo soporta</string>
+    <string name="limit_note_short">*Los juegos van a la tasa que soportan. La etiqueta muestra el máximo de cada juego (60 MÁX se queda en 60).</string>
+    <string name="check_caption_limit">*Cada app y juego tiene su propio límite. Un juego 60 MÁX se queda en 60. Mira la etiqueta de cada juego abajo.</string>
+    <string name="upd_title">Actualización disponible</string>
+    <string name="upd_versions">ZXHyper v%1$s está lista. Tienes la v%2$s.</string>
+    <string name="upd_banner_title">ZXHyper v%s está disponible</string>
+    <string name="upd_kept">Tus juegos y ajustes se mantienen.</string>
+    <string name="upd_now">Actualizar ahora</string>
+    <string name="upd_later">Más tarde</string>
+    <string name="upd_whats_new">Novedades</string>
+    <string name="upd_install_hint">Cuando termine la descarga, ábrela y toca Instalar (o Actualizar).</string>
+    <string name="no_installed_apps">No se encontraron apps que se puedan abrir.</string>
+    <string name="apps_load_failed">No se pudieron cargar las apps instaladas.</string>
+    <string name="check_result_modes">Frecuencia solicitada: %1$d Hz\nModo de pantalla observado: %2$d Hz</string>
+    <string name="check_game_help">Comprobar este juego</string>
+    <string name="check_result_scope">Medición en la pantalla de ZXHyper. Comprueba los FPS durante la partida.</string>
+    <string name="game_settings_label">Ajustes de %1$s</string>
+    <string name="check_measurement_missing">FPS de la prueba de ZXHyper no disponibles</string>
+    <string name="check_browse_apps">Ver aplicaciones instaladas</string>
+    <string name="game_check_selected">Seleccionada • Solicitud configurada: %d Hz</string>
+    <string name="game_check_unselected">Sin seleccionar • No se enviarán nuevas solicitudes</string>
+    <string name="game_check_no_request">Sin solicitudes registradas en esta sesión</string>
+    <string name="game_check_last_request">Última solicitud: %1$d Hz (hace %2$d s)</string>
+    <string name="game_check_select_guide">Marca la aplicación en la lista para incluirla al pulsar Aplicar.</string>
+    <string name="game_check_apply_guide">Pulsa Aplicar para enviar la solicitud y vuelve a abrir esta comprobación.</string>
+    <string name="game_check_play_guide">Juega una partida y consulta el contador de FPS del juego, si está disponible. Esta pantalla muestra la solicitud de ZXHyper.</string>
+    <string name="set_usage_title">Compartir uso anónimo</string>
+    <string name="set_usage_sub">Opcional. Envía un ID aleatorio de instalación y la versión para contar usuarios activos.</string>
+    <string name="ob3_continue_test">Continuar y probar</string>
+    <string name="ob3_panel_limit">Android detecta una pantalla de menos de 90 Hz. Puedes continuar para ver las frecuencias disponibles.</string>
+    <string name="ob3_low_setting">El teléfono indica una frecuencia baja. Elige una más alta en Pantalla o continúa con la prueba.</string>
+</resources>

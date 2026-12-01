@@ -1,0 +1,6 @@
+{
+  "name": "ZXHyper",
+  "description": "High refresh-rate unlocker for Xiaomi, Redmi, and POCO devices, evolved from Hyper120.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
