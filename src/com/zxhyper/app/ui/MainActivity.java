@@ -957,34 +957,35 @@ public class MainActivity extends Activity {
         name.setEllipsize(TextUtils.TruncateAt.END);
         col.addView(name);
 
-        e.sub = UiHelper.text(this, "", 12f, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
-        e.sub.setSingleLine(true);
-        e.sub.setEllipsize(TextUtils.TruncateAt.END);
-        e.sub.setPadding(0, dp(3), 0, 0);
-        col.addView(e.sub);
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        cp.rightMargin = dp(8);
-        row.addView(col, cp);
-
-        e.settings = UiHelper.icon(this, R.drawable.ui_settings, UiHelper.COL_MUTED, 20);
-        e.settings.setContentDescription(getString(R.string.game_settings_label, e.label));
-        int pad = dp(8);
-        e.settings.setPadding(pad, pad, pad, pad);
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(dp(36), dp(36));
-        sp.rightMargin = dp(6);
-        e.settings.setLayoutParams(sp);
-        e.settings.setBackground(UiHelper.ripple(this, null, 18));
-        e.settings.setOnClickListener(v -> showGameSheet(e));
-        row.addView(e.settings);
-
-        e.check = new FrameLayout(this);
-        e.check.addView(UiHelper.icon(this, R.drawable.ui_check, UiHelper.COL_ON_PRIMARY, 14),
-            new FrameLayout.LayoutParams(dp(14), dp(14), Gravity.CENTER));
-        row.addView(e.check, new LinearLayout.LayoutParams(dp(24), dp(24)));
-
+        TextView pkg = UiHelper.text(this, "", 12, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
+        pkg.setSingleLine(true);
+        pkg.setEllipsize(TextUtils.TruncateAt.END);
+        pkg.setPadding(0, dp(5), 0, 0);
+        col.addView(pkg);
+        e.sub = pkg;
         bindSub(e);
-        styleCheck(e, false);
+        row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        ImageView settings = UiHelper.icon(this, R.drawable.ui_settings, UiHelper.COL_MUTED, 20);
+        settings.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
+        settings.setPadding(dp(14), dp(14), dp(14), dp(14));
+        settings.setBackground(UiHelper.ripple(this, null, 12));
+        settings.setContentDescription(getString(R.string.game_settings_label, e.label));
+        settings.setFocusable(true);
+        settings.setOnClickListener(v -> showGameSheet(e));
+        row.addView(settings);
+
+        FrameLayout check = new FrameLayout(this);
+        ImageView tick = UiHelper.icon(this, R.drawable.ui_check, UiHelper.COL_ON_PRIMARY, 16);
+        check.addView(tick, new FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(dp(26), dp(26));
+        cp.leftMargin = dp(12);
+        row.addView(check, cp);
+
         e.row = row;
+        e.check = check;
+        e.settings = settings;
+        styleCheck(e, false);
 
         row.setOnLongClickListener(v -> {
             v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);

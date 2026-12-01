@@ -20,10 +20,10 @@ public final class AppConfig {
     public static final String ACTION_WIDGET_TOGGLE = APPLICATION_ID + ".widget.TOGGLE";
     public static final String ACTION_WIDGET_NEXT_RATE = APPLICATION_ID + ".widget.NEXT_RATE";
 
-    // ZXHyper distribution & feedback endpoints (configure for your repository before release)
-    public static final String GITHUB_REPO_URL = "https://github.com/ZXHyper/ZXHyper";
+    // ZXHyper distribution & feedback endpoints
+    public static final String GITHUB_REPO_URL = "https://github.com/zzxxzzxxzx/ZXHyper";
     public static final String GITHUB_RELEASES_API_URL =
-        "https://api.github.com/repos/ZXHyper/ZXHyper/releases/latest";
+        "https://api.github.com/repos/zzxxzzxxzx/ZXHyper/releases/latest";
     public static final String UPDATE_MANIFEST_URL = "";
     public static final String GAMES_FEED_URL = "";
     public static final String FAQ_FEED_URL = "";
