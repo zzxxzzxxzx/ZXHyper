@@ -314,4 +314,16 @@
     <string name="qm_game_mgmt">Gestión de\njuegos</string>
     <string name="qm_extra_tools">Herramientas\nadicionales</string>
     <string name="qm_about">Acerca de\nZXHyper</string>
+    <string name="game_add_short">+ Añadir</string>
+    <string name="game_add_full">Añadir a ZXHyper</string>
+    <string name="game_remove_full">Quitar de ZXHyper</string>
+    <string name="game_removed_undo">Se quitó %s</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_clear">Limpiar</string>
+    <string name="empty_selected_apps">Aún no hay juegos ni apps seleccionados. Explora Juegos o Todos para añadirlos.</string>
+    <string name="rate_default_row">Predeterminado (%d Hz)</string>
+    <string name="rate_custom_badge">Tasa personalizada</string>
+    <string name="cd_clear_search">Limpiar búsqueda</string>
+    <string name="cd_remove_game">Quitar %s</string>
+    <string name="cd_add_game">Añadir %s</string>
 </resources>

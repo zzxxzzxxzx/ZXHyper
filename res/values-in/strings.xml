@@ -313,4 +313,16 @@
     <string name="qm_game_mgmt">Kelola\nGame</string>
     <string name="qm_extra_tools">Alat\nTambahan</string>
     <string name="qm_about">Tentang\nZXHyper</string>
+    <string name="game_add_short">+ Tambah</string>
+    <string name="game_add_full">Tambah ke ZXHyper</string>
+    <string name="game_remove_full">Hapus dari ZXHyper</string>
+    <string name="game_removed_undo">%s dihapus</string>
+    <string name="action_undo">Urungkan</string>
+    <string name="action_clear">Hapus</string>
+    <string name="empty_selected_apps">Belum ada game atau aplikasi dipilih. Buka Game atau Semua untuk menambahkan.</string>
+    <string name="rate_default_row">Default global (%d Hz)</string>
+    <string name="rate_custom_badge">Kustom</string>
+    <string name="cd_clear_search">Hapus pencarian</string>
+    <string name="cd_remove_game">Hapus %s</string>
+    <string name="cd_add_game">Tambah %s</string>
 </resources>

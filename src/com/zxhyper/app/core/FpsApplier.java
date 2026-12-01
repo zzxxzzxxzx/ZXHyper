@@ -179,6 +179,49 @@ public final class FpsApplier {
         return pkgs;
     }
 
+    /** Removes any stored packages that are no longer installed on the device. */
+    public static boolean pruneUninstalledPackages(Context ctx) {
+        Set<String> pkgs = loadPackages(ctx);
+        if (pkgs.isEmpty()) return false;
+        PackageManager pm = ctx.getPackageManager();
+        List<String> dead = new ArrayList<>();
+        for (String pkg : pkgs) {
+            String trimmed = pkg != null ? pkg.trim() : "";
+            if (trimmed.isEmpty()) {
+                dead.add(pkg);
+                continue;
+            }
+            try {
+                pm.getApplicationInfo(trimmed, 0);
+            } catch (PackageManager.NameNotFoundException e) {
+                dead.add(pkg);
+            }
+        }
+        if (dead.isEmpty()) return false;
+        for (String d : dead) {
+            pkgs.remove(d);
+            if (d != null && !d.trim().isEmpty()) {
+                setGameFps(ctx, d.trim(), 0);
+                setPackageIgnored(ctx, d.trim(), false);
+            }
+        }
+        savePackages(ctx, pkgs);
+        return true;
+    }
+
+    /** Cleans up managed, ignored, and per-game FPS entries when a package is uninstalled. */
+    public static void onPackageRemoved(Context ctx, String pkg) {
+        if (pkg == null || pkg.trim().isEmpty()) return;
+        String trimmed = pkg.trim();
+        Set<String> pkgs = loadPackages(ctx);
+        if (pkgs.remove(trimmed)) {
+            savePackages(ctx, pkgs);
+        }
+        setPackageIgnored(ctx, trimmed, false);
+        setGameFps(ctx, trimmed, 0);
+        lastRequests.remove(trimmed);
+    }
+
     public static final class ApplyResult {
         public final int count;
         public final int fps;
