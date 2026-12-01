@@ -22,6 +22,11 @@ import java.util.Set;
 /** Lightweight background foreground-service that keeps PowerKeeper's refresh-rate overrides active. */
 public class Auto120Service extends Service {
     private static final long REFRESH_INTERVAL_MS = 15000L;
+    private static volatile boolean running = false;
+
+    public static boolean isRunning() {
+        return running;
+    }
 
     private Handler handler;
     private PowerManager powerManager;
@@ -41,6 +46,7 @@ public class Auto120Service extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        running = true;
         handler = new Handler(Looper.getMainLooper());
         powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
         createChannel();
@@ -76,6 +82,7 @@ public class Auto120Service extends Service {
 
     @Override
     public void onDestroy() {
+        running = false;
         if (handler != null) {
             handler.removeCallbacks(periodicApply);
         }

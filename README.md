@@ -1,119 +1,74 @@
-<div align="center">
+# ZXHyper
 
-<img src="docs/images/icon-512.png" width="96" alt="Hyper120 icon">
+[![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B%20(API%2026%2B)-3DDC84?style=flat-square&logo=android&logoColor=white)](app/build.gradle.kts)
+[![Target SDK](https://img.shields.io/badge/Target%20SDK-36-22D3EE?style=flat-square)](app/build.gradle.kts)
+[![Language](https://img.shields.io/badge/Language-Java%2011-ED8B00?style=flat-square)](app/build.gradle.kts)
+[![Package ID](https://img.shields.io/badge/Package-com.zxhyper.app-3B82F6?style=flat-square)](app/build.gradle.kts)
 
-# Hyper120
+**ZXHyper** is an independent native Android (Java) application evolved from [Hyper120](https://github.com/Rohan-Reyes/Hyper120) by **Rohan Reyes**. It unlocks high refresh rates (`90Hz`, `120Hz`, `144Hz+`) for selected games on **Xiaomi, Redmi, and POCO** devices running HyperOS or MIUI—without root access or a PC—while keeping adaptive refresh rates intact for the rest of the system.
 
-**Play at 90, 120 or 144Hz on Xiaomi, Redmi and POCO. No root, no PC, no battery trade-off.**
+- **Repository:** https://github.com/zzxxzzxxzx/ZXHyper
+- **Package ID:** `com.zxhyper.app`
+- **Issue Tracker / Device Reports:** https://github.com/zzxxzzxxzx/ZXHyper/issues/new/choose
 
-[![Latest release](https://img.shields.io/github/v/release/Rohan-Reyes/Hyper120?label=download&color=38BDF8)](https://github.com/Rohan-Reyes/Hyper120/releases/latest)
-[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://github.com/Rohan-Reyes/Hyper120/releases/latest)
-[![HyperOS / MIUI](https://img.shields.io/badge/HyperOS%20%2F%20MIUI-Xiaomi%20%C2%B7%20Redmi%20%C2%B7%20POCO-FF6900?logo=xiaomi&logoColor=white)](#does-it-work-on-my-phone)
-[![No root](https://img.shields.io/badge/root-not%20needed-2DD4BF)](#how-it-works)
+> **Attribution & Licensing Notice:** ZXHyper is an independent derivative evolved from **Hyper120** (`com.custom.game120hz`) by **Rohan Reyes**. Upstream `Hyper120` does not include an open-source `LICENSE` file; see [`NOTICE.md`](NOTICE.md) for current attribution and redistribution status.
 
-[**Download the APK**](https://github.com/Rohan-Reyes/Hyper120/releases/latest) · [Website](https://hyper120.aten-systems.site) · [Add to Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D) · [Report your device](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose)
+---
 
-<img src="docs/images/banner.png" alt="Hyper120 on a Xiaomi 14: home screen, app picker and Check override">
+## 1. Project Introduction
 
-</div>
+On many Xiaomi, Redmi, and POCO devices, HyperOS and MIUI system power management (`com.miui.powerkeeper`) caps games at **60Hz** even when the display is configured for 120Hz or higher.
 
-## Why Hyper120
+ZXHyper (`com.zxhyper.app`) uses its own package identity, preferences (`zxhyper_prefs`), notification channel, foreground service, and signing configuration so it can run independently alongside upstream builds. It requests higher refresh-rate overrides only for user-selected apps and games, preserving normal battery-saving adaptive refresh behavior elsewhere.
 
-HyperOS and MIUI quietly cap many games at **60Hz**, even when your screen is set to 120Hz. The usual fixes cost you something: disabling PowerKeeper drains the battery, root voids your warranty, and ADB tricks reset on reboot.
+### Refresh Rate vs. In-Game FPS
 
-- **Only your games go fast.** Hyper120 asks PowerKeeper (the system service that sets the cap) to unlock the rate you pick for the apps you pick. Everything else keeps adaptive refresh and drops to 60Hz or lower as usual.
-- **Set it once.** It starts on boot, adds new games when you install them, and re-sends the override every 15 seconds while the screen is on, so the cap doesn't creep back.
-- **Display test and game checks.** Apply shows the requested rate, observed display mode and FPS measured in Hyper120. Use **Check this game** to see whether a selected game has a recent request and report gameplay FPS.
+Unlocking the **display refresh rate (`Hz`)** and achieving **in-game frame rate (`FPS`)** are two separate measurements:
 
-## Screenshots
+- **Display refresh rate (`Hz`)** is how often the screen updates per second, controlled by Android display modes and HyperOS PowerKeeper.
+- **In-game FPS** is how many frames the game engine actually renders per second.
 
-<table>
-  <tr>
-    <td align="center"><img src="docs/images/home.png" width="200"><br><sub><b>Home</b><br>Pick 60 / 90 / 120 / 144Hz</sub></td>
-    <td align="center"><img src="docs/images/apps.png" width="200"><br><sub><b>Apps</b><br>Games are found automatically</sub></td>
-    <td align="center"><img src="docs/images/tester.png" width="200"><br><sub><b>Check override</b><br>Live check with a verdict</sub></td>
-    <td align="center"><img src="docs/images/about.png" width="200"><br><sub><b>About</b><br>Updates, setup help, support</sub></td>
-  </tr>
-</table>
+ZXHyper removes the system refresh-rate cap for selected apps and measures `Choreographer` frame delivery on its own UI (`Live FPS` on the dashboard and the full-screen `Check override` tester). However, each game still enforces its own maximum frame-rate limit, graphics settings, device whitelists, and thermal throttling.
 
-<details>
-<summary><b>In-game screenshots</b> (Xiaomi 14, HyperOS, PowerKeeper on)</summary>
-<br>
+---
 
-| Mobile Legends: Bang Bang | Call of Duty: Mobile |
-| :---: | :---: |
-| <img src="assets/game-mlbb.jpg" width="420" alt="Mobile Legends"> | <img src="assets/game-codm.jpg" width="420" alt="Call of Duty Mobile"> |
-| **Minecraft** | **Archero 2** |
-| <img src="assets/game-minecraft.jpg" width="420" alt="Minecraft"> | <img src="assets/game-archero2.jpg" width="420" alt="Archero 2"> |
+## 2. Key Features
 
-</details>
+### Implemented Features
 
-## Features
+| Feature | Implementation | Status |
+|---|---|---|
+| **Gaming Performance Dashboard** | 4-tab navigation (`Home`, `Statistics`, `Games`, `About`) with `RefreshRateGaugeView` arc gauge, live service status, game carousel, and 2x2 quick actions | Implemented |
+| **Per-App & Per-Game Refresh Rates** | Supports standard panel modes detected via `DisplayManager` (`60`, `90`, `120`, `144`, `165`, `185` Hz) with global target and per-game overrides | Implemented |
+| **Live FPS & Override Verification** | Passive `Choreographer` FPS readout on Home, inline `OverrideCheck` verification, and dedicated `FpsTesterActivity` with motion preview and frame-pacing stats | Implemented |
+| **Game Management & Auto-Detection** | Searchable app/game list (`All`, `Selected`, `Games`), automatic game detection (`CATEGORY_GAME` / `FLAG_IS_GAME`), and `PackageReceiver` auto-add on new installs | Implemented |
+| **Bundled Compatibility Tags & FAQ** | Offline compatibility tags (`UP TO 120`, `90 MAX`, `60 MAX`) from `res/raw/games.json` and multi-language FAQ (`en`, `es`, `in`) from `res/raw/faq.json` | Implemented |
+| **Background Override Service** | `Auto120Service` foreground service re-applying overrides every 15s while the screen is interactive, plus `BootReceiver` startup restore | Requires HyperOS/MIUI PowerKeeper |
+| **Home Widget & Quick Settings Tile** | `ZXHyperWidget` home-screen widget and `ZXHyperTileService` Quick Settings tile for one-tap rate switching and toggling | Implemented (MIUI shortcut perm may apply) |
+| **Diagnostics & Activity Log** | Real-time PowerKeeper broadcast log, device/ROM diagnostic report copy, pre-filled GitHub issue reporting, and GitHub Releases check (`UpdateChecker`) | Implemented |
 
-| | |
-|---|---|
-| **Per-app refresh rate** | Choose any rate your panel supports (detected from the display: 60, 90, 120, 144Hz). Only the apps you tick get it. |
-| **Auto-add games** | Installed games are ticked on first launch, and new ones are added the moment you install them. Untick a game and it stays unticked. |
-| **Background override** | A small foreground service re-sends the override every 15 s while the screen is on and again after every reboot. |
-| **Check override** | Apply checks itself automatically. The full screen points the override at Hyper120 itself, asks for the matching display mode and counts real frames. Test 60, 90 and 120Hz one after another to see exactly where your ROM stops. |
-| **Game limit tags** | Known games are tagged `UP TO 120`, `90 MAX` or `60 MAX`, so you can tell when the game itself is the limit. The list updates itself daily from the website, no app update needed. |
-| **Rate per game** | Long-press a game to give it its own rate, e.g. 120 for MLBB and 90 for Free Fire. |
-| **Report a game** | Long-press → *Report how it runs* opens a GitHub issue with the game version, your phone, ROM version and region filled in. |
-| **Setup guide & health check** | A first-launch guide explains game limits and walks you through Autostart and battery settings. The home screen warns you if HyperOS stopped Hyper120 in the background. |
-| **Home-screen widget** | Shows the current rate and lets you switch it or turn Hyper120 on/off. Add it from **About → Add home-screen widget**, or long-press your home screen → **Widgets** → **Hyper120** (with preview). On HyperOS, first allow **App info → Other permissions → Home screen shortcuts**; the app walks you through it. |
-| **Languages** | English, Español, Bahasa Indonesia. |
-| **Quick Settings tile** | Turn the background override on or off from Control Center. The tile shows the current rate and app count. |
-| **Activity log** | See each broadcast sent to PowerKeeper, with timestamps. |
-| **Bug & device reports** | One tap opens a GitHub issue pre-filled with your device, Android version, panel max and tester result. |
-| **Updates** | **About → Check for updates** looks at GitHub Releases. Obtainium works too. |
+### Features Requiring Xiaomi / HyperOS System Support
 
-## Install
+- **Refresh-Rate Override Mechanism:** Sends `com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE` broadcasts (`override_pkg_name`, `override_freshrate`) targeting `com.miui.powerkeeper`. Devices without Xiaomi's PowerKeeper service report **PowerKeeper missing** and cannot apply overrides.
+- **MIUI / HyperOS Keep-Alive Shortcuts:** Direct links to `com.miui.securitycenter` Autostart management and MIUI Home-screen shortcut permissions (`app-op 10017`) fall back to standard Android App Info on non-Xiaomi ROMs.
 
-1. Download **Hyper120.apk** from the [latest release](https://github.com/Rohan-Reyes/Hyper120/releases/latest) on your phone, or add it to [Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D) for automatic updates.
-2. Open it and allow installs from unknown sources if asked.
-3. Launch **Hyper120**. Your games are detected and unlocked straight away.
-4. **Set your phone to 120Hz:** Settings → Display → Refresh rate → **120Hz (High)**. Hyper120 can't make games faster than this setting. The app warns you if it's on 60Hz.
-5. **Important on HyperOS:** open **About → Open App info**, turn on **Autostart** and set **Battery saver** to **No restrictions**. Otherwise HyperOS may stop the background service.
+### Planned / Not Yet Active
 
-To go back to normal for a game, untick it (or pick 60Hz and tap Apply). PowerKeeper keeps the last value in memory until it restarts.
+- **Remote Compatibility & FAQ Feeds:** `GAMES_FEED_URL`, `FAQ_FEED_URL`, `UPDATE_MANIFEST_URL`, and `USAGE_PING_URL` in `AppConfig.java` are currently empty strings (`""`), so remote JSON feed refreshes and usage pings are inactive until configured.
+- **Remaining Visual Brand Assets:** While the main dashboard uses ZXHyper's custom vector logo (`ic_zx_logo.xml`) and UI icons, inherited Hyper120 launcher, tile, and widget preview resources listed in [`NOTICE.md`](NOTICE.md) are scheduled for custom ZXHyper replacement.
 
-### "App not secure" or "blocked" while installing?
+---
 
-Hyper120 isn't on the Play Store, so your phone shows a warning for it like it does for any app installed from a download. It's safe to continue:
+## 3. Supported Devices and Compatibility
 
-- **Google Play Protect** (*"Unsafe app blocked"* / *"App scan recommended"*): tap **More details → Install anyway**. Newer Android asks for your fingerprint or PIN to confirm.
-- **Xiaomi / HyperOS security scan** (*"This app may be risky"*): tap **Continue installation** / **Install anyway** (some phones make you wait a few seconds).
-- **"App not installed"**: you probably have an old copy from another source. Uninstall it, then install again.
-
-Since v4.2.1 the app is signed with a proper release key and asks for fewer permissions, which avoids most of these warnings. To check your download is genuine, compare the APK's SHA-256 with the one in the [release notes](https://github.com/Rohan-Reyes/Hyper120/releases/latest). The signing certificate SHA-256 is `B1:01:F1:83:C5:8F:3C:F8:4A:30:76:23:84:E5:E7:B5:A6:CD:0B:37:46:E4:33:B3:EA:E6:00:C5:E9:4B:C1:80`.
+- **Target Devices:** Xiaomi, Redmi, and POCO smartphones and tablets running **HyperOS** or **MIUI** on **Android 8.0+ (API 26+)**.
+- **Display Requirement:** Hardware support for `90Hz`, `120Hz`, or higher (`Display.Mode`), with **Settings → Display → Refresh rate** set to the highest available option.
+- **Non-Xiaomi / Custom AOSP ROMs:** App UI, display-mode inspection, and local `Choreographer` FPS measurement run normally, but PowerKeeper override broadcasts have no effect when `com.miui.powerkeeper` is absent.
 
 <details>
-<summary>Optional: install and whitelist with ADB</summary>
+<summary><strong>Bundled Game Compatibility Reference (<code>data/games.json</code>)</strong></summary>
 
-```bash
-adb install -r Hyper120.apk
-adb shell dumpsys deviceidle whitelist +com.custom.game120hz
-adb shell appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND allow
-```
-</details>
-
-## Does it work on my phone?
-
-Tap **Apply**. Hyper120 shows the requested rate, the active display mode and the FPS measured on its own screen. For full details, open **Check override** (gauge icon, top right).
-
-| Status | Devices |
-|---|---|
-| ✅ **Verified** | Xiaomi 14 (`houji`), HyperOS / Android 16, China ROM: 60, 90 and 120Hz all confirmed |
-| ✅ **Reported working** | Xiaomi 17 (`pudding`), Global HyperOS 3 ([#1](https://github.com/Rohan-Reyes/Hyper120/issues/1), after setting the phone to 120Hz) · POCO X8 Pro (`klee`), EEA HyperOS 3, 121 FPS ([#2](https://github.com/Rohan-Reyes/Hyper120/issues/2)) · HyperOS 4 (World of Tanks Blitz at 120 FPS) |
-| ✅ **Expected to work** | Any Xiaomi, Redmi or POCO phone with HyperOS or MIUI and a 90Hz+ screen, including the Xiaomi 15 / 14 / 13 / 12 series (incl. T and Ultra), Redmi K80 / K70 / K60 / K50 and Note 14 / 13 / 12 Pro & Turbo, POCO F / X / M series, and Xiaomi Pad 6 / 7 |
-
-If the tester says **works** but a game still runs at 60, the game itself is the limit (see the [game list](#game-list-which-games-can-actually-go-above-60)). If the tester says **Clamped**, tap **Report** so we can look into your ROM.
-
-## Game list: which games can actually go above 60?
-
-Hyper120 removes the **phone's** 60Hz cap. Every game also has **its own** limit, and no app can push a game past it. If a game stops at 60, the screen runs at 120 but the game only draws 60 new frames. Many games also show their 90/120 option **only on phones the developer has approved**.
-
-The app tags these games in its list (`UP TO 120`, `90 MAX`, `60 MAX`) and downloads this list once a day, so new entries reach you without an update. Long-press a game for tips, its own rate, or to report how it runs.
+ZXHyper unlocks the display cap; individual games enforce their own maximum frame rates.
 
 <!-- games:table -->
 | ✅ Up to 120 (turn it on in the game) | 🔵 90 max | 🟠 60 max (game's own limit) |
@@ -167,112 +122,136 @@ The app tags these games in its list (`UP TO 120`, `90 MAX`, `60 MAX`) and downl
 | **Fortnite**: Xiaomi Pad 8 Pro: 120 FPS initially; 60 FPS after warming up |  |  |
 <!-- /games:table -->
 
-<sub>Compiled from developer pages, patch coverage and player reports as of November 2026. Games change their limits in updates. Know a game that belongs here? <a href="https://github.com/Rohan-Reyes/Hyper120/issues/new/choose">Open an issue</a>.</sub>
+- **60 MAX:** <!-- games:names60 -->Roblox, Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Pokémon UNITE, PPSSPP (PSP games), Bus Simulator Indonesia, Truckers of Europe 3, eFootball, Monster Hunter Now and Archero 2<!-- /games:names60 -->
+- **90 MAX:** <!-- games:names90 -->Free Fire / Free Fire MAX<!-- /games:names90 -->
+- **Up to 120:** <!-- games:names120 -->Mobile Legends: Bang Bang, Call of Duty: Mobile, PUBG Mobile / BGMI, Honor of Kings, League of Legends: Wild Rift, Delta Force, Standoff 2, Brawl Stars, Clash of Clans, Clash Royale, Minecraft, Asphalt Legends, CSR 2, Top Drives, Pokémon GO, EA SPORTS FC Mobile, World of Tanks Blitz, Block Blast!, Spaceflight Simulator, 8 Ball Pool, Subway Surfers, Shadow Fight 2, Shadow Fight 3, Shadowgun Legends, Dead Trigger 2, Pixel Gun 3D, Plants vs Zombies 2, Soul Knight, Hill Climb Racing 2, Temple Run 2, Sonic Dash, Marvel Contest of Champions, Mortal Kombat, Injustice 2, Summoners War, Toon Blast, Tank Stars, Stick War: Legacy, Traffic Rider, Bullet Force, Mini Metro, Alto's Odyssey, Grimvalor, Super Mario Run, Dragon Ball Legends, Old School RuneScape and Fortnite<!-- /games:names120 -->
 
-## FAQ
-
-**The tester says "Clamped at 60". What now?**
-First check **Settings → Display → Refresh rate** is set to **120Hz (High)**. On 60Hz (Standard) the phone itself stays at 60 and nothing can go higher. This fixed it on a Xiaomi 17 ([#1](https://github.com/Rohan-Reyes/Hyper120/issues/1)).
-
-**It works in the tester, but my game still runs at 60. Why?**
-The game has its own limit. The tester proves the phone's cap is gone; games like Roblox and Genshin Impact are built to stop at 60 on Android. Check the [game list](#game-list-which-games-can-actually-go-above-60).
-
-**Which popular games are stuck at 60?**
-<!-- games:names60 -->Roblox, Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Pokémon UNITE, PPSSPP (PSP games), Bus Simulator Indonesia, Truckers of Europe 3, eFootball, Monster Hunter Now and Archero 2<!-- /games:names60 -->. They limit themselves, so they stay at 60 even with Hyper120 on. The app tags them `60 MAX`.
-
-**Which games can go above 60?**
-<!-- games:names120 -->Mobile Legends: Bang Bang, Call of Duty: Mobile, PUBG Mobile / BGMI, Honor of Kings, League of Legends: Wild Rift, Delta Force, Standoff 2, Brawl Stars, Clash of Clans, Clash Royale, Minecraft, Asphalt Legends, CSR 2, Top Drives, Pokémon GO, EA SPORTS FC Mobile, World of Tanks Blitz, Block Blast!, Spaceflight Simulator, 8 Ball Pool, Subway Surfers, Shadow Fight 2, Shadow Fight 3, Shadowgun Legends, Dead Trigger 2, Pixel Gun 3D, Plants vs Zombies 2, Soul Knight, Hill Climb Racing 2, Temple Run 2, Sonic Dash, Marvel Contest of Champions, Mortal Kombat, Injustice 2, Summoners War, Toon Blast, Tank Stars, Stick War: Legacy, Traffic Rider, Bullet Force, Mini Metro, Alto's Odyssey, Grimvalor, Super Mario Run, Dragon Ball Legends, Old School RuneScape and Fortnite<!-- /games:names120 -->, once you turn on the high frame rate in the game's settings. Many only show that option on phones the developer has approved. <!-- games:names90 -->Free Fire / Free Fire MAX<!-- /games:names90 --> top out at 90.
-
-**My game isn't on the list. How do I know?**
-Look in the game's graphics settings for a frame-rate option. If the highest choice is 60 (or there's none), the game is most likely capped at 60. Confirm with Game Turbo's FPS counter, then long-press the game in Hyper120 and tap **Report how it runs** so it can be added.
-
-**My game has no 120 FPS option. Can Hyper120 add it?**
-No. Games such as Mobile Legends, PUBG Mobile and Call of Duty: Mobile decide which phones see their 90/120 option. Hyper120 makes sure the screen isn't the bottleneck once the game asks for more.
-
-**How do I see a game's real FPS?**
-Use the FPS counter in Game Turbo's performance overlay. Developer options → *Show refresh rate* shows the **screen** rate, not the game's: in a 60-capped game it can say 120 while the game still draws 60.
-
-**Which rate should I pick?**
-The highest your game supports. Choosing 120 for a game that tops out at 90 does no harm. Picking 60 sends games back to normal.
-
-**How do I turn it off for a game?**
-Untick it. PowerKeeper keeps the last value until it restarts, so to switch back right away pick 60 and tap Apply, or reboot.
-
-**Does it drain my battery?**
-Only ticked games run faster, and only while they're open. PowerKeeper and adaptive refresh stay on for everything else.
-
-## How it works
-
-On HyperOS and MIUI, `com.miui.powerkeeper` (`DisplayFrameSetting`) decides each app's refresh rate when it comes to the foreground. Games it doesn't know are put in `mDefaultGameApp(60)` and capped at 60Hz.
-
-Xiaomi's own game service (Joyose) lifts that cap with a broadcast. Hyper120 sends the same broadcast for the apps you choose:
-
-```text
-action   com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE
-package  com.miui.powerkeeper
-extras   override_pkg_name = com.mobile.legends
-         override_freshrate = 120
-```
-
-PowerKeeper adds the app to `mPrivGames` and stops capping it. PowerKeeper itself and adaptive refresh (`is_smart_fps=1`) stay on.
-
-<details>
-<summary>Proof from <code>dumpsys</code> (Mobile Legends, Xiaomi 14)</summary>
-
-Before: PowerKeeper clamps the game to the 60Hz mode.
-
-```text
-mDisplayModeSpecs={baseModeId=2 ... render: (0.0 60.0)}
-mActiveRenderFrameRate=60.000004
-```
-
-With Hyper120, PowerKeeper and Smart FPS still enabled:
-
-```text
-mDisplayModeSpecs={baseModeId=1 allowGroupSwitching=false primary=physical: (0.0 Infinity) render: (0.0 120.0) ...}
-mActiveRenderFrameRate=120.00001
-fpsconfig mPrivGames={com.mobile.legends=120, com.garena.game.codm=120, com.mojang.minecraftpe=120, com.xq.archeroii=120, ...}
-```
 </details>
 
-**Privacy:** no account, no ads, no analytics SDKs. If you enable **Share anonymous usage**, the app sends a random install ID and app version at most once every 12 hours to `hyper120.aten-systems.site/api/ping` for the active-user count. The setting defaults to off on fresh installs and upgrades to v4.4.
+---
 
-## Build from source
+## 4. Screenshots
 
-No Gradle: the APK is built straight from the Android SDK tools (build-tools 36.0.0, `platforms;android-36.1`, JDK 11+).
+| Home-Screen Widget Preview (`res/drawable-nodpi/widget_preview.png`) |
+|---|
+| ![ZXHyper Widget Preview](res/drawable-nodpi/widget_preview.png) |
+
+> Live device screenshots of the redesigned `Home`, `Statistics`, `Games`, and `About` tabs are not yet committed to the repository.
+
+---
+
+## 5. Installation
+
+Prebuilt GitHub Releases are not claimed here; you can install the debug APK built from source (`app/build/outputs/apk/debug/app-debug.apk` or the local `ZXHyper.apk` build artifact when present) by following these steps:
+
+1. Build or obtain the `com.zxhyper.app` APK (see [Build from Source](#6-build-from-source)).
+2. Install it on a Xiaomi, Redmi, or POCO device running Android 8.0+ (API 26+). Because `com.zxhyper.app` is distinct from `com.custom.game120hz`, it installs cleanly alongside Hyper120.
+3. Set **Settings → Display → Refresh rate** to the highest rate your display supports.
+4. Complete the 3-step onboarding guide, or open **About → Open App info** to enable **Autostart** and set **Battery saver** to **No restrictions** so HyperOS keeps `Auto120Service` active.
+5. Select your games in the **Games** tab and enable the highest frame-rate setting inside each game.
+
+---
+
+## 6. Build from Source
+
+### Gradle Configuration
+
+- **Android Gradle Plugin:** `9.0.1` (`gradle/libs.versions.toml`)
+- **Gradle Wrapper Target:** `9.3.1` (`gradle/wrapper/gradle-wrapper.properties`)
+- **SDK Levels:** `minSdk = 26`, `compileSdk = 36.1`, `targetSdk = 36`
+- **Java Toolchain:** Java 11 (`compose = false`, `buildConfig = false`, no third-party runtime dependencies)
+
+### Clone & Build
 
 ```bash
-git clone https://github.com/Rohan-Reyes/Hyper120.git
-cd Hyper120
-export ANDROID_SDK=/path/to/Android/Sdk   # defaults to %LOCALAPPDATA%\Android\Sdk on Windows
-mkdir -p build && keytool -genkeypair -keystore build/debug.jks -storepass android -alias androiddebugkey \
-  -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-tools/build.sh             # build/Hyper120.apk
-tools/build.sh --install   # build and adb install
+git clone https://github.com/zzxxzzxxzx/ZXHyper.git
+cd ZXHyper
+
+# Standard Gradle wrapper build (when gradlew is present or generated via `gradle wrapper`):
+./gradlew :app:assembleDebug
+
+# Or directly using a local Gradle 9.3.1+ installation:
+gradle :app:assembleDebug
 ```
 
-<details>
-<summary>Regenerating the icon and README images</summary>
+> **Note:** The `gradlew` executable script is not currently committed in the repository root alongside `gradle/wrapper/gradle-wrapper.properties`. Run `gradle :app:assembleDebug` directly with a local Gradle installation, run `gradle wrapper` first to generate `./gradlew`, or open the project in Android Studio.
 
-- `python tools/make_icon.py` writes the adaptive launcher icon, Quick Settings tile and SVG logo from one geometry. `python tools/render_icon_png.py` exports the PNGs with headless Chrome.
-- `python tools/make_ui_icons.py` writes the in-app line icons.
-- **Game list:** edit `data/games.json` (bump `"version"`), then run `python tools/sync_games.py`. It updates the bundled copy, `web/games.json` (which installed apps download daily) and the tables in this README and on the website.
-- `python tools/make_readme_images.py <dir>` builds `docs/images/` and the banner from `adb exec-out screencap -p` captures named `01_home.png`, `02_list.png`, `03_tester.png`, `04_about.png`.
-</details>
+Compiled debug APK output path:
 
-## Project layout
-
-```
-src/        App source (plain Java, no AndroidX)
-res/        Icons and drawables
-web/        Landing page (hyper120.aten-systems.site)
-tools/      Build script, icon and README image generators
-docs/       README images
-assets/     In-game screenshots
+```text
+app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## Support
+Unit / Robolectric tests:
 
-Hyper120 is free and open source. If it made your games smoother, you can [buy me a coffee](https://buymeacoffee.com/rohan_reyes) ☕. Bug reports and device results are just as welcome: [open an issue](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose).
+```bash
+./gradlew :app:testDebugUnitTest
+# or: gradle :app:testDebugUnitTest
+```
 
-<sub>Made by Rohan Reyes · [ATEN Systems](https://aten-systems.site). Not affiliated with Xiaomi.</sub>
+### Syncing Bundled Game & FAQ Datasets
+
+After modifying `data/games.json` or `data/faq.json`:
+
+```bash
+python3 tools/sync_games.py
+```
+
+This regenerates `res/raw/games.json`, `res/raw/faq.json`, and updates the compatibility blocks inside `README.md`.
+
+---
+
+## 7. Project Structure
+
+```text
+.
+├── app/
+│   ├── build.gradle.kts                  # Android app module (:app), SDK 26..36, Java 11
+│   └── src/
+│       ├── main/AndroidManifest.xml      # Authoritative manifest (permissions, services, receivers)
+│       ├── test/                         # Unit & Robolectric test scaffolding
+│       └── androidTest/                  # Instrumentation test template
+├── src/com/zxhyper/app/
+│   ├── config/                           # AppConfig, AppPreferences
+│   ├── core/                             # FpsApplier, GameCaps
+│   ├── service/                          # Auto120Service, BootReceiver, PackageReceiver, ZXHyperTileService
+│   ├── ui/                               # MainActivity, RefreshRateGaugeView, StatisticsTabHelper,
+│   │                                     # AboutTabHelper, AboutActivity, FpsTesterActivity,
+│   │                                     # OnboardingActivity, ZXHyperWidget
+│   ├── util/                             # UiHelper, FaqData, UpdateChecker
+│   └── xiaomi/                           # XiaomiSystem (PowerKeeper broadcast & MIUI helpers)
+├── res/                                  # Drawables, widget layout, strings (en/es/in), raw JSON
+├── data/                                 # Editable games.json and faq.json source datasets
+├── tools/                                # Dataset sync and icon/asset utility scripts
+├── gradle/                               # Version catalog (libs.versions.toml) & wrapper properties
+├── build.gradle.kts                      # Root Gradle configuration
+├── settings.gradle.kts                   # Project settings (rootProject.name = "ZXHyper")
+└── NOTICE.md                             # Upstream attribution & licensing review notice
+```
+
+---
+
+## 8. Privacy
+
+- **Local-Only Preferences:** Selected packages, per-game refresh rates, and service toggles are stored locally on-device in `zxhyper_prefs` with `android:allowBackup="false"`.
+- **Least-Privilege Package Visibility:** The manifest does not request `QUERY_ALL_PACKAGES`; `<queries>` only checks `com.miui.powerkeeper` and launchable `CATEGORY_LAUNCHER` apps.
+- **Network Requests (`INTERNET`):** Used when checking for updates via the GitHub Releases API (`https://api.github.com/repos/zzxxzzxxzx/ZXHyper/releases/latest`, cached for 6 hours) or when you explicitly tap external links (such as GitHub issue reports or source links).
+- **Inactive Optional Endpoints:** `USAGE_PING_URL`, `GAMES_FEED_URL`, `FAQ_FEED_URL`, and `UPDATE_MANIFEST_URL` in `AppConfig.java` are empty (`""`), so no background usage telemetry or remote feed requests are sent in the current build even if the opt-in toggle is switched on.
+
+---
+
+## 9. Known Limitations
+
+- **Xiaomi / HyperOS / MIUI Dependency:** Refresh-rate unlocking relies on `com.miui.powerkeeper` accepting the `com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE` broadcast. Firmware updates or ROMs that remove or alter PowerKeeper can block the override.
+- **In-Game Engine Caps:** Games hardcoded or whitelisted to `60 FPS` (such as *Genshin Impact*, *Honkai: Star Rail*, *Roblox*, or *Zenless Zone Zero* on Android) stay capped at 60 FPS regardless of display refresh rate.
+- **Background Process Killing:** HyperOS aggressively terminates background services unless **Autostart** is enabled and **Battery saver** is set to **No restrictions** for ZXHyper.
+- **System Display Refresh Setting:** If **Settings → Display → Refresh rate** is set to `60Hz`, rates above `60Hz` are locked by the system.
+- **Thermal Throttling:** Devices may drop refresh rate or game FPS dynamically during extended high-load sessions.
+
+---
+
+## 10. Credits and Attribution
+
+- **Original Upstream Project:** [Hyper120](https://github.com/Rohan-Reyes/Hyper120) created by **Rohan Reyes**. ZXHyper is evolved from Hyper120 and preserves upstream credit; no ownership is claimed over Rohan Reyes's original work.
+- **Licensing Status:** Upstream `Hyper120` does not provide a `LICENSE` file. Public redistribution or relicensing rights are currently unconfirmed—please review [`NOTICE.md`](NOTICE.md) before redistributing builds or source code.
+- **Disclaimer:** ZXHyper is an independent community project and is not affiliated with, endorsed by, or sponsored by Xiaomi, Redmi, POCO, or HyperOS.

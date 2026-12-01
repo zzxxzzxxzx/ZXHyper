@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render res/drawable-nodpi/widget_preview.png (widget picker preview) with headless Chrome.
 
-Mirrors res/layout/widget_hyper120.xml. Usage: python tools/make_widget_preview.py [chrome.exe]
+Mirrors res/layout/widget_zxhyper.xml. Usage: python tools/make_widget_preview.py [chrome.exe]
 """
 import pathlib, shutil, subprocess, sys, tempfile, time
 
@@ -26,7 +26,7 @@ html,body{{margin:0;background:transparent}}
 .b{{flex:1;height:34px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}}
 .b1{{background:#1A2130;border:1px solid #2A3448}} .b2{{background:linear-gradient(90deg,#38BDF8,#818CF8);color:#04121C}}
 </style></head><body><div class="w">
-<div class="top"><img src="{icon}"><span>Hyper120</span><b class="st">● Active</b></div>
+<div class="top"><img src="{icon}"><span>ZXHyper</span><b class="st">● Active</b></div>
 <div class="big"><span class="n">120</span><span class="hz">Hz</span></div>
 <div class="apps">12 apps</div>
 <div class="row"><div class="b b1">Turn off</div><div class="b b2">→ 90Hz</div></div>

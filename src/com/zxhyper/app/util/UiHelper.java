@@ -44,20 +44,25 @@ public final class UiHelper {
     public static final String UPSTREAM_REPO_URL = AppConfig.UPSTREAM_GITHUB_URL;
 
     // Colour tokens
-    public static final int COL_BG = Color.parseColor("#0A0D14");
-    public static final int COL_SURFACE = Color.parseColor("#11161F");
-    public static final int COL_SURFACE_2 = Color.parseColor("#181E2A");
+    public static final int COL_BG = Color.parseColor("#090D14");
+    public static final int COL_SURFACE = Color.parseColor("#131924");
+    public static final int COL_SURFACE_2 = Color.parseColor("#1A2232");
     public static final int COL_SURFACE_SEL = Color.parseColor("#0F2231");
-    public static final int COL_OUTLINE = Color.parseColor("#222A3A");
-    public static final int COL_DIVIDER = Color.parseColor("#1A202C");
+    public static final int COL_NAV_BG = Color.parseColor("#0E131D");
+    public static final int COL_OUTLINE = Color.parseColor("#202A3B");
+    public static final int COL_DIVIDER = Color.parseColor("#1A2230");
     public static final int COL_PRIMARY = Color.parseColor("#38BDF8");
+    public static final int COL_CYAN = Color.parseColor("#22D3EE");
+    public static final int COL_BLUE = Color.parseColor("#3B82F6");
     public static final int COL_INDIGO = Color.parseColor("#6366F1");
-    public static final int COL_TEAL = Color.parseColor("#2DD4BF");
+    public static final int COL_PURPLE = Color.parseColor("#8B5CF6");
+    public static final int COL_TEAL = Color.parseColor("#10B981");
+    public static final int COL_EMERALD_TEXT = Color.parseColor("#34D399");
     public static final int COL_ON_PRIMARY = Color.parseColor("#04121C");
     public static final int COL_TEXT = Color.parseColor("#F1F5F9");
     public static final int COL_MUTED = Color.parseColor("#8B97AC");
     public static final int COL_DIM = Color.parseColor("#5A6478");
-    public static final int COL_WARN = Color.parseColor("#FBBF24");
+    public static final int COL_WARN = Color.parseColor("#F59E0B");
     public static final int COL_ERROR = Color.parseColor("#F87171");
 
     public static final Typeface TF_REGULAR = Typeface.create("sans-serif", Typeface.NORMAL);
@@ -76,9 +81,13 @@ public final class UiHelper {
     }
 
     public static void setupDarkBars(Activity act) {
+        setupDarkBars(act, COL_BG);
+    }
+
+    public static void setupDarkBars(Activity act, int navColor) {
         Window w = act.getWindow();
         w.setStatusBarColor(COL_BG);
-        w.setNavigationBarColor(COL_BG);
+        w.setNavigationBarColor(navColor);
     }
 
     // ---------- Drawables ----------
@@ -336,6 +345,16 @@ public final class UiHelper {
         return sw;
     }
 
+    /** High-contrast emerald switch matching the active background service card. */
+    public static Switch styledServiceSwitch(Activity act) {
+        Switch sw = new Switch(act);
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        sw.setThumbTintList(new ColorStateList(states, new int[]{Color.WHITE, Color.parseColor("#9AA5B8")}));
+        sw.setTrackTintList(new ColorStateList(states, new int[]{COL_TEAL, Color.parseColor("#253042")}));
+        sw.setPadding(dp(act, 12), 0, 0, 0);
+        return sw;
+    }
+
     /** Full-width button. Primary = sky->indigo gradient, otherwise outlined surface. */
     public static TextView button(Activity act, String label, int iconRes, boolean primary, View.OnClickListener l) {
         TextView b = text(act, label, 15, primary ? COL_ON_PRIMARY : COL_TEXT, TF_BOLD);
@@ -489,5 +508,25 @@ public final class UiHelper {
         } catch (Exception e) {
             return "?";
         }
+    }
+
+    /** Short readable OS version string for compact dashboard telemetry. */
+    public static String conciseSystemVersion() {
+        String raw = XiaomiSystem.romVersion();
+        if (raw == null || raw.trim().isEmpty()) {
+            return "Android " + Build.VERSION.RELEASE;
+        }
+        String trimmed = raw.trim();
+        int paren = trimmed.indexOf(" (");
+        if (paren > 0) {
+            trimmed = trimmed.substring(0, paren).trim();
+        }
+        if (trimmed.startsWith("HyperOS OS")) {
+            trimmed = "HyperOS " + trimmed.substring("HyperOS OS".length()).trim();
+        }
+        if (trimmed.length() > 22) {
+            return "Android " + Build.VERSION.RELEASE;
+        }
+        return trimmed;
     }
 }
