@@ -345,12 +345,12 @@ public final class UiHelper {
         return sw;
     }
 
-    /** High-contrast emerald switch matching the active background service card. */
+    /** High-contrast blue switch matching the background service card. */
     public static Switch styledServiceSwitch(Activity act) {
         Switch sw = new Switch(act);
         int[][] states = {{android.R.attr.state_checked}, {}};
-        sw.setThumbTintList(new ColorStateList(states, new int[]{Color.WHITE, Color.parseColor("#9AA5B8")}));
-        sw.setTrackTintList(new ColorStateList(states, new int[]{COL_TEAL, Color.parseColor("#253042")}));
+        sw.setThumbTintList(new ColorStateList(states, new int[]{Color.WHITE, Color.parseColor("#CBD5E1")}));
+        sw.setTrackTintList(new ColorStateList(states, new int[]{Color.parseColor("#0EA5E9"), Color.parseColor("#253042")}));
         sw.setPadding(dp(act, 12), 0, 0, 0);
         return sw;
     }

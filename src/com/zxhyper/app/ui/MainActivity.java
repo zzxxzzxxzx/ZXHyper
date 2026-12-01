@@ -49,7 +49,6 @@ import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -126,19 +125,19 @@ public class MainActivity extends Activity {
     private AboutTabHelper aboutHelper;
     private final ImageView[] navIcons = new ImageView[4];
     private final TextView[] navLabels = new TextView[4];
+    private final View[] navIndicators = new View[4];
 
     // Home dashboard widgets
     private LinearLayout healthSlot;
     private RefreshRateGaugeView gaugeView;
-    private LinearLayout statusPill;
-    private ImageView statusPillIcon;
-    private View statusPillDot;
-    private TextView statusPillText;
     private TextView liveFpsValue;
+    private FpsGraphView fpsGraphView;
+    private FrameLayout serviceBadge;
+    private ImageView serviceBadgeIcon;
     private TextView serviceTitle;
     private TextView serviceSub;
-    private ImageView serviceIcon;
     private Switch autoSwitch;
+    private HorizontalScrollView homeGamesScroll;
     private LinearLayout homeGamesRow;
     private TextView homeGamesEmpty;
 
@@ -315,10 +314,10 @@ public class MainActivity extends Activity {
     private View buildBottomNav() {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.VERTICAL);
-        bar.setBackgroundColor(UiHelper.COL_NAV_BG);
+        bar.setBackgroundColor(0xFF0A101C);
 
         View topLine = new View(this);
-        topLine.setBackgroundColor(0xFF1B2333);
+        topLine.setBackgroundColor(0xFF1B273D);
         bar.addView(topLine, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1))));
 
         LinearLayout row = new LinearLayout(this);
@@ -333,8 +332,8 @@ public class MainActivity extends Activity {
             LinearLayout item = new LinearLayout(this);
             item.setOrientation(LinearLayout.VERTICAL);
             item.setGravity(Gravity.CENTER);
-            item.setMinimumHeight(dp(52));
-            item.setPadding(dp(4), dp(6), dp(4), dp(4));
+            item.setMinimumHeight(dp(54));
+            item.setPadding(dp(4), dp(6), dp(4), dp(2));
             item.setBackground(UiHelper.ripple(this, null, 14));
             item.setContentDescription(getString(labels[i]));
             item.setOnClickListener(v -> {
@@ -352,6 +351,14 @@ public class MainActivity extends Activity {
             navLabels[i] = tv;
             item.addView(tv);
 
+            View indicator = new View(this);
+            indicator.setBackground(UiHelper.pillBg(this, UiHelper.COL_CYAN, 0, 99));
+            LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(42), dp(3));
+            ilp.topMargin = dp(4);
+            indicator.setVisibility(View.INVISIBLE);
+            navIndicators[i] = indicator;
+            item.addView(indicator, ilp);
+
             row.addView(item, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         }
 
@@ -368,10 +375,13 @@ public class MainActivity extends Activity {
 
         for (int i = 0; i < 4; i++) {
             boolean active = i == tab;
-            int color = active ? UiHelper.COL_PRIMARY : UiHelper.COL_MUTED;
+            int color = active ? UiHelper.COL_CYAN : UiHelper.COL_MUTED;
             navIcons[i].setImageTintList(android.content.res.ColorStateList.valueOf(color));
             navLabels[i].setTextColor(color);
             navLabels[i].setTypeface(active ? UiHelper.TF_BOLD : UiHelper.TF_MEDIUM);
+            if (navIndicators[i] != null) {
+                navIndicators[i].setVisibility(active ? View.VISIBLE : View.INVISIBLE);
+            }
         }
 
         if (mainScroll != null) {
@@ -413,12 +423,12 @@ public class MainActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(2), 0, 0, dp(10));
+        bar.setPadding(dp(2), 0, 0, dp(12));
 
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.ic_zx_logo);
         logo.setContentDescription(getString(R.string.app_name));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), dp(40));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(42), dp(42));
         lp.rightMargin = dp(12);
         bar.addView(logo, lp);
 
@@ -426,7 +436,7 @@ public class MainActivity extends Activity {
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         col.addView(UiHelper.text(this, getString(R.string.app_name), 21, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
-        TextView sub = UiHelper.text(this, getString(R.string.header_subtitle), 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        TextView sub = UiHelper.text(this, getString(R.string.header_subtitle), 12.5f, 0xFF9FB0C7, UiHelper.TF_REGULAR);
         sub.setPadding(0, dp(2), 0, 0);
         sub.setSingleLine(true);
         sub.setEllipsize(TextUtils.TruncateAt.END);
@@ -434,7 +444,6 @@ public class MainActivity extends Activity {
         bar.addView(col);
 
         bar.addView(headerIconBtn(R.drawable.ui_gear, R.string.cd_settings, v -> showRefreshRateSheet(false)));
-        bar.addView(headerIconBtn(R.drawable.ui_more, R.string.cd_more, this::showOverflowMenu));
         return bar;
     }
 
@@ -445,152 +454,110 @@ public class MainActivity extends Activity {
         btn.setFocusable(true);
         btn.setClickable(true);
         btn.setOnClickListener(l);
-        btn.addView(UiHelper.icon(this, iconRes, 0xFFE2E8F0, 22),
-            new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
+        btn.addView(UiHelper.icon(this, iconRes, 0xFFE2E8F0, 23),
+            new FrameLayout.LayoutParams(dp(23), dp(23), Gravity.CENTER));
         btn.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
         return btn;
-    }
-
-    private void showOverflowMenu(View anchor) {
-        PopupMenu menu = new PopupMenu(this, anchor);
-        menu.getMenu().add(0, 1, 0, R.string.menu_check_override);
-        menu.getMenu().add(0, 2, 1, R.string.tool_log);
-        menu.getMenu().add(0, 3, 2, R.string.menu_setup_guide);
-        menu.getMenu().add(0, 4, 3, R.string.menu_app_info);
-        menu.getMenu().add(0, 5, 4, R.string.nav_about);
-        menu.setOnMenuItemClickListener(item -> {
-            int id = item.getItemId();
-            if (id == 1) startActivity(new Intent(this, FpsTesterActivity.class));
-            else if (id == 2) switchTab(TAB_STATS);
-            else if (id == 3) startActivity(new Intent(this, OnboardingActivity.class));
-            else if (id == 4) UiHelper.openAppInfo(this);
-            else if (id == 5) switchTab(TAB_ABOUT);
-            return true;
-        });
-        menu.show();
     }
 
     private View buildRefreshRateCard() {
         LinearLayout card = UiHelper.card(this);
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{0xFF172030, UiHelper.COL_SURFACE, 0xFF121824});
-        bg.setCornerRadius(dp(24));
-        bg.setStroke(dp(1), 0xFF212D40);
-        card.setBackground(UiHelper.ripple(this, bg, 24));
-        card.setPadding(dp(14), dp(16), dp(16), dp(16));
+            new int[]{0xFF0F213E, 0xFF0E1728, 0xFF0B1424});
+        bg.setCornerRadius(dp(22));
+        bg.setStroke(dp(1), 0xFF213C66);
+        card.setBackground(bg);
+        card.setPadding(dp(12), dp(14), dp(16), dp(14));
         card.setLayoutParams(UiHelper.matchWrap(this, 6));
-        card.setOnClickListener(v -> showRefreshRateSheet(false));
 
         LinearLayout split = new LinearLayout(this);
         split.setOrientation(LinearLayout.HORIZONTAL);
         split.setGravity(Gravity.CENTER_VERTICAL);
 
-        // Left column: Circular arc gauge + Status pill
+        // Left column: Circular Display Refresh Rate arc gauge + caption
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
         left.setGravity(Gravity.CENTER_HORIZONTAL);
+        left.setPadding(dp(4), dp(4), dp(4), dp(4));
+        left.setBackground(UiHelper.ripple(this, null, 18));
+        left.setOnClickListener(v -> showRefreshRateSheet(false));
 
         gaugeView = new RefreshRateGaugeView(this);
-        left.addView(gaugeView, new LinearLayout.LayoutParams(dp(146), dp(136)));
+        left.addView(gaugeView, new LinearLayout.LayoutParams(dp(140), dp(130)));
 
-        statusPill = new LinearLayout(this);
-        statusPill.setOrientation(LinearLayout.HORIZONTAL);
-        statusPill.setGravity(Gravity.CENTER);
-        statusPill.setPadding(dp(12), dp(6), dp(14), dp(6));
+        TextView rateCaption = UiHelper.text(this, getString(R.string.dash_display_refresh_rate),
+            12f, 0xFFB6C3D8, UiHelper.TF_MEDIUM);
+        rateCaption.setGravity(Gravity.CENTER);
+        rateCaption.setSingleLine(true);
+        rateCaption.setEllipsize(TextUtils.TruncateAt.END);
+        rateCaption.setPadding(0, dp(2), 0, dp(2));
+        left.addView(rateCaption);
 
-        FrameLayout dotBox = new FrameLayout(this);
-        statusPillDot = new View(this);
-        dotBox.addView(statusPillDot, new FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER));
-        statusPillIcon = UiHelper.icon(this, R.drawable.ui_check, 0xFF042F2E, 10);
-        dotBox.addView(statusPillIcon, new FrameLayout.LayoutParams(dp(10), dp(10), Gravity.CENTER));
-        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(16), dp(16));
-        dlp.rightMargin = dp(7);
-        statusPill.addView(dotBox, dlp);
+        split.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.48f));
 
-        statusPillText = UiHelper.text(this, "", 12.5f, UiHelper.COL_EMERALD_TEXT, UiHelper.TF_BOLD);
-        statusPill.addView(statusPillText);
+        // Vertical separator
+        View sep = new View(this);
+        sep.setBackgroundColor(0xFF21314A);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(Math.max(1, dp(1)), dp(116));
+        slp.leftMargin = dp(8);
+        slp.rightMargin = dp(14);
+        split.addView(sep, slp);
 
-        LinearLayout.LayoutParams pillLp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        pillLp.topMargin = dp(2);
-        left.addView(statusPill, pillLp);
-
-        split.addView(left, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.47f));
-
-        // Right column: Live FPS, Device, System telemetry
+        // Right column: Separate real FPS readout + live sparkline graph
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
-        right.setPadding(dp(12), 0, 0, 0);
+        right.setGravity(Gravity.CENTER_VERTICAL);
+        right.setPadding(dp(4), dp(6), dp(4), dp(6));
+        right.setBackground(UiHelper.ripple(this, null, 16));
+        right.setOnClickListener(v -> startActivity(new Intent(this, FpsTesterActivity.class)));
 
-        liveFpsValue = addTelemetryRow(right, R.drawable.ui_cpu, UiHelper.COL_PRIMARY, 0xFF172742,
-            getString(R.string.dash_live_fps), getString(R.string.dash_fps_measuring), true,
-            v -> startActivity(new Intent(this, FpsTesterActivity.class)));
+        TextView fpsLabel = UiHelper.text(this, getString(R.string.dash_fps_label),
+            13f, 0xFFA5B4CB, UiHelper.TF_MEDIUM);
+        right.addView(fpsLabel);
 
-        addTelemetryRow(right, R.drawable.ui_phone, 0xFF94A3B8, 0xFF1D2535,
-            getString(R.string.dash_device), FpsApplier.getDeviceName(this), false, null);
+        liveFpsValue = UiHelper.text(this, getString(R.string.dash_fps_measuring),
+            29f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        liveFpsValue.setSingleLine(true);
+        liveFpsValue.setPadding(0, dp(4), 0, 0);
+        right.addView(liveFpsValue);
 
-        addTelemetryRow(right, R.drawable.ui_os, 0xFF94A3B8, 0xFF1D2535,
-            getString(R.string.dash_system), UiHelper.conciseSystemVersion(), false, null);
+        fpsGraphView = new FpsGraphView(this);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(56));
+        glp.topMargin = dp(10);
+        right.addView(fpsGraphView, glp);
 
-        split.addView(right, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.53f));
+        split.addView(right, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.52f));
         card.addView(split);
         return card;
-    }
-
-    private TextView addTelemetryRow(LinearLayout parent, int iconRes, int iconColor, int badgeBg,
-                                     String label, String initialValue, boolean highlight,
-                                     View.OnClickListener click) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(4), dp(7), dp(4), dp(7));
-        if (click != null) {
-            row.setBackground(UiHelper.ripple(this, null, 12));
-            row.setOnClickListener(click);
-        }
-
-        FrameLayout badge = new FrameLayout(this);
-        badge.setBackground(UiHelper.pillBg(this, badgeBg, 0xFF243044, 11));
-        badge.addView(UiHelper.icon(this, iconRes, iconColor, 18),
-            new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER));
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(36), dp(36));
-        blp.rightMargin = dp(11);
-        row.addView(badge, blp);
-
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(UiHelper.text(this, label, 11.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR));
-
-        TextView val = UiHelper.text(this, initialValue, highlight ? 17.5f : 14f,
-            highlight ? UiHelper.COL_PRIMARY : UiHelper.COL_TEXT, UiHelper.TF_BOLD);
-        val.setSingleLine(true);
-        val.setEllipsize(TextUtils.TruncateAt.END);
-        val.setPadding(0, dp(2), 0, 0);
-        col.addView(val);
-
-        row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        parent.addView(row);
-        return val;
     }
 
     private View buildBackgroundServiceCard() {
         LinearLayout card = UiHelper.card(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setBackground(UiHelper.ripple(this, UiHelper.pillBg(this, UiHelper.COL_SURFACE, UiHelper.COL_OUTLINE, 20), 20));
-        card.setPadding(dp(16), dp(14), dp(14), dp(14));
+        GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{0xFF0E1729, 0xFF111C30});
+        cardBg.setCornerRadius(dp(20));
+        cardBg.setStroke(dp(1), 0xFF202E44);
+        card.setBackground(UiHelper.ripple(this, cardBg, 20));
+        card.setPadding(dp(16), dp(13), dp(14), dp(13));
         card.setLayoutParams(UiHelper.matchWrap(this, 12));
 
-        serviceIcon = UiHelper.icon(this, R.drawable.ui_zap, UiHelper.COL_TEAL, 22);
-        ((LinearLayout.LayoutParams) serviceIcon.getLayoutParams()).rightMargin = dp(14);
-        card.addView(serviceIcon);
+        serviceBadge = new FrameLayout(this);
+        serviceBadge.setBackground(UiHelper.pillBg(this, 0xFF10B981, 0xFF34D399, 99));
+        serviceBadgeIcon = UiHelper.icon(this, R.drawable.ui_check, Color.WHITE, 20);
+        serviceBadge.addView(serviceBadgeIcon, new FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(42), dp(42));
+        blp.rightMargin = dp(14);
+        card.addView(serviceBadge, blp);
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        serviceTitle = UiHelper.text(this, "", 15, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        serviceTitle = UiHelper.text(this, "", 15.5f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
         col.addView(serviceTitle);
-        serviceSub = UiHelper.text(this, "", 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        serviceSub = UiHelper.text(this, "", 12.5f, 0xFF9FB0C7, UiHelper.TF_REGULAR);
         serviceSub.setPadding(0, dp(3), 0, 0);
         col.addView(serviceSub);
         card.addView(col);
@@ -615,19 +582,23 @@ public class MainActivity extends Activity {
 
     private View buildGameManagementCard() {
         LinearLayout card = UiHelper.card(this);
-        card.setBackground(UiHelper.pillBg(this, UiHelper.COL_SURFACE, UiHelper.COL_OUTLINE, 22));
-        card.setPadding(dp(16), dp(14), dp(16), dp(16));
+        GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{0xFF0E1729, 0xFF10192A});
+        cardBg.setCornerRadius(dp(20));
+        cardBg.setStroke(dp(1), 0xFF1F2D43);
+        card.setBackground(cardBg);
+        card.setPadding(dp(16), dp(14), dp(16), dp(14));
         card.setLayoutParams(UiHelper.matchWrap(this, 12));
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
 
-        ImageView gp = UiHelper.icon(this, R.drawable.ui_gamepad, UiHelper.COL_TEXT, 20);
+        ImageView gp = UiHelper.icon(this, R.drawable.ui_gamepad, UiHelper.COL_PRIMARY, 20);
         ((LinearLayout.LayoutParams) gp.getLayoutParams()).rightMargin = dp(10);
         head.addView(gp);
 
-        TextView title = UiHelper.text(this, getString(R.string.game_mgmt_title), 15.5f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        TextView title = UiHelper.text(this, getString(R.string.my_games_title), 15.5f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         LinearLayout viewAll = new LinearLayout(this);
@@ -636,35 +607,37 @@ public class MainActivity extends Activity {
         viewAll.setMinimumHeight(dp(48));
         viewAll.setPadding(dp(10), 0, dp(2), 0);
         viewAll.setBackground(UiHelper.ripple(this, null, 12));
-        TextView vat = UiHelper.text(this, getString(R.string.game_mgmt_view_all), 13, UiHelper.COL_PRIMARY, UiHelper.TF_BOLD);
+        TextView vat = UiHelper.text(this, getString(R.string.game_mgmt_view_all), 13, 0xFFB6C3D8, UiHelper.TF_MEDIUM);
         viewAll.addView(vat);
-        ImageView vac = UiHelper.icon(this, R.drawable.ui_chevron, UiHelper.COL_PRIMARY, 16);
+        ImageView vac = UiHelper.icon(this, R.drawable.ui_chevron, 0xFF94A3B8, 15);
         ((LinearLayout.LayoutParams) vac.getLayoutParams()).leftMargin = dp(2);
         viewAll.addView(vac);
         viewAll.setOnClickListener(v -> {
-            setGamesFilter(FILTER_ALL);
+            setGamesFilter(FILTER_GAMES);
             switchTab(TAB_GAMES);
         });
         head.addView(viewAll);
         card.addView(head);
 
         homeGamesEmpty = UiHelper.text(this, "", 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
-        homeGamesEmpty.setPadding(0, dp(6), 0, dp(10));
+        homeGamesEmpty.setPadding(0, dp(6), 0, dp(8));
         homeGamesEmpty.setVisibility(View.GONE);
         card.addView(homeGamesEmpty);
 
-        HorizontalScrollView hsv = new HorizontalScrollView(this);
-        hsv.setHorizontalScrollBarEnabled(false);
-        hsv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        homeGamesScroll = new HorizontalScrollView(this);
+        homeGamesScroll.setHorizontalScrollBarEnabled(false);
+        homeGamesScroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        homeGamesScroll.setFillViewport(true);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        hlp.topMargin = dp(8);
+        hlp.topMargin = dp(6);
 
         homeGamesRow = new LinearLayout(this);
         homeGamesRow.setOrientation(LinearLayout.HORIZONTAL);
         homeGamesRow.setGravity(Gravity.TOP);
-        hsv.addView(homeGamesRow);
-        card.addView(hsv, hlp);
+        homeGamesScroll.addView(homeGamesRow, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        card.addView(homeGamesScroll, hlp);
 
         return card;
     }
@@ -675,7 +648,12 @@ public class MainActivity extends Activity {
 
         List<AppEntry> display = new ArrayList<>();
         for (AppEntry e : allApps) {
-            if (selectedPackages.contains(e.packageName)) {
+            if (e.isGame && selectedPackages.contains(e.packageName)) {
+                display.add(e);
+            }
+        }
+        for (AppEntry e : allApps) {
+            if (!e.isGame && selectedPackages.contains(e.packageName)) {
                 display.add(e);
             }
         }
@@ -686,26 +664,33 @@ public class MainActivity extends Activity {
         }
         int limit = Math.min(12, display.size());
         if (limit == 0 && !appsLoading) {
-            homeGamesEmpty.setText(getString(R.string.game_mgmt_empty, FpsApplier.getEffectiveTargetFps(this)));
+            homeGamesEmpty.setText(R.string.my_games_empty);
             homeGamesEmpty.setVisibility(View.VISIBLE);
         } else {
             homeGamesEmpty.setVisibility(View.GONE);
         }
 
-        for (int i = 0; i < limit; i++) {
-            homeGamesRow.addView(buildHomeGameTile(display.get(i)));
+        boolean fitFour = limit > 0 && limit <= 4;
+        if (homeGamesScroll != null) {
+            homeGamesScroll.setFillViewport(fitFour);
         }
-        homeGamesRow.addView(buildAddGameTile());
+        for (int i = 0; i < limit; i++) {
+            homeGamesRow.addView(buildHomeGameTile(display.get(i), fitFour));
+        }
     }
 
-    private View buildHomeGameTile(AppEntry e) {
+    private View buildHomeGameTile(AppEntry e, boolean weightedGrid) {
         LinearLayout tile = new LinearLayout(this);
         tile.setOrientation(LinearLayout.VERTICAL);
         tile.setGravity(Gravity.CENTER_HORIZONTAL);
         tile.setPadding(dp(3), dp(4), dp(3), dp(4));
         tile.setBackground(UiHelper.ripple(this, null, 14));
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(dp(78), ViewGroup.LayoutParams.WRAP_CONTENT);
-        tlp.rightMargin = dp(6);
+        LinearLayout.LayoutParams tlp = weightedGrid
+            ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            : new LinearLayout.LayoutParams(dp(80), ViewGroup.LayoutParams.WRAP_CONTENT);
+        if (!weightedGrid) {
+            tlp.rightMargin = dp(4);
+        }
         tile.setLayoutParams(tlp);
         tile.setOnClickListener(v -> showGameSheet(e));
 
@@ -722,32 +707,24 @@ public class MainActivity extends Activity {
         });
         tile.addView(icon, new LinearLayout.LayoutParams(dp(54), dp(54)));
 
-        TextView name = UiHelper.text(this, e.label, 11.5f, 0xFFE2E8F0, UiHelper.TF_MEDIUM);
-        name.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP);
-        name.setMaxLines(2);
-        name.setMinLines(2);
+        TextView name = UiHelper.text(this, e.label, 12f, 0xFFE2E8F0, UiHelper.TF_MEDIUM);
+        name.setGravity(Gravity.CENTER_HORIZONTAL);
+        name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
-        name.setLineSpacing(dp(1), 1f);
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, dp(32));
-        nlp.topMargin = dp(7);
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        nlp.topMargin = dp(8);
         tile.addView(name, nlp);
 
         int fps = resolveGameBadgeFps(e);
-        boolean isCapped60 = fps <= 60;
-        int pillFill = isCapped60 ? 0xFF182436 : 0xFF163058;
-        int pillStroke = isCapped60 ? 0xFF28374E : 0xFF254D8A;
-        int pillTextCol = isCapped60 ? 0xFF94A3B8 : 0xFF60A5FA;
-
-        TextView pill = UiHelper.text(this, getString(R.string.game_fps_pill, fps), 10.5f, pillTextCol, UiHelper.TF_BOLD);
-        pill.setGravity(Gravity.CENTER);
-        pill.setSingleLine(true);
-        pill.setPadding(dp(8), dp(4), dp(8), dp(4));
-        pill.setBackground(UiHelper.pillBg(this, pillFill, pillStroke, 99));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+        int rateCol = fps > 60 ? UiHelper.COL_PRIMARY : 0xFF94A3B8;
+        TextView rateText = UiHelper.text(this, fps + "Hz", 12f, rateCol, UiHelper.TF_BOLD);
+        rateText.setGravity(Gravity.CENTER);
+        rateText.setSingleLine(true);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        plp.topMargin = dp(5);
-        tile.addView(pill, plp);
+        rlp.topMargin = dp(3);
+        tile.addView(rateText, rlp);
 
         return tile;
     }
@@ -764,108 +741,69 @@ public class MainActivity extends Activity {
         return FpsApplier.getEffectiveGameFps(this, e.packageName);
     }
 
-    private View buildAddGameTile() {
-        LinearLayout tile = new LinearLayout(this);
-        tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setGravity(Gravity.CENTER_HORIZONTAL);
-        tile.setPadding(dp(3), dp(4), dp(3), dp(4));
-        tile.setBackground(UiHelper.ripple(this, null, 14));
-        tile.setContentDescription(getString(R.string.game_mgmt_add));
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(dp(74), ViewGroup.LayoutParams.WRAP_CONTENT);
-        tile.setLayoutParams(tlp);
-        tile.setOnClickListener(v -> {
-            setGamesFilter(FILTER_ALL);
-            switchTab(TAB_GAMES);
-        });
-
-        FrameLayout plusBox = new FrameLayout(this);
-        plusBox.setBackground(UiHelper.pillBg(this, 0xFF1A2232, 0xFF283449, 14));
-        plusBox.addView(UiHelper.icon(this, R.drawable.ui_add, 0xFFCBD5E1, 24),
-            new FrameLayout.LayoutParams(dp(24), dp(24), Gravity.CENTER));
-        tile.addView(plusBox, new LinearLayout.LayoutParams(dp(54), dp(54)));
-
-        TextView label = UiHelper.text(this, getString(R.string.game_mgmt_add), 11.5f, 0xFFCBD5E1, UiHelper.TF_MEDIUM);
-        label.setGravity(Gravity.CENTER);
-        label.setSingleLine(true);
-        label.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        llp.topMargin = dp(7);
-        tile.addView(label, llp);
-
-        return tile;
-    }
-
     private View buildQuickActionsCard() {
         LinearLayout container = UiHelper.card(this);
-        container.setBackground(UiHelper.pillBg(this, UiHelper.COL_SURFACE, UiHelper.COL_OUTLINE, 22));
-        container.setPadding(dp(10), dp(10), dp(10), dp(10));
+        GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{0xFF0E1729, 0xFF10192A});
+        cardBg.setCornerRadius(dp(20));
+        cardBg.setStroke(dp(1), 0xFF1F2D43);
+        container.setBackground(cardBg);
+        container.setPadding(dp(14), dp(14), dp(14), dp(14));
         container.setLayoutParams(UiHelper.matchWrap(this, 12));
 
-        LinearLayout row1 = new LinearLayout(this);
-        row1.setOrientation(LinearLayout.HORIZONTAL);
-        row1.addView(quickTile(R.drawable.ui_bars, UiHelper.COL_PRIMARY, 0xFF172B47,
-            R.string.qa_refresh_title, R.string.qa_refresh_sub, true,
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(dp(2), 0, 0, dp(12));
+
+        ImageView zap = UiHelper.icon(this, R.drawable.ui_zap, 0xFFFACC15, 18);
+        ((LinearLayout.LayoutParams) zap.getLayoutParams()).rightMargin = dp(9);
+        head.addView(zap);
+        head.addView(UiHelper.text(this, getString(R.string.quick_menu_title), 15.5f, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
+        container.addView(head);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.addView(quickMenuTile(R.drawable.ui_gauge, 0xFF0EA5E9, R.string.qm_refresh_rate, true,
             v -> showRefreshRateSheet(false)));
-        row1.addView(quickTile(R.drawable.ui_gamepad, 0xFFA78BFA, 0xFF251E42,
-            R.string.qa_profiles_title, R.string.qa_profiles_sub, false,
+        row.addView(quickMenuTile(R.drawable.ui_gamepad, 0xFF8B5CF6, R.string.qm_game_mgmt, true,
             v -> {
                 setGamesFilter(FILTER_GAMES);
                 switchTab(TAB_GAMES);
             }));
-        container.addView(row1);
-
-        LinearLayout row2 = new LinearLayout(this);
-        row2.setOrientation(LinearLayout.HORIZONTAL);
-        row2.setPadding(0, dp(8), 0, 0);
-        row2.addView(quickTile(R.drawable.ui_puzzle, UiHelper.COL_TEAL, 0xFF132D28,
-            R.string.qa_tools_title, R.string.qa_tools_sub, true,
+        row.addView(quickMenuTile(R.drawable.ui_briefcase, 0xFF10B981, R.string.qm_extra_tools, true,
             v -> switchTab(TAB_STATS)));
-        row2.addView(quickTile(R.drawable.ui_info, UiHelper.COL_WARN, 0xFF2E2414,
-            R.string.qa_about_title, R.string.qa_about_sub, false,
+        row.addView(quickMenuTile(R.drawable.ui_info, 0xFFF59E0B, R.string.qm_about, false,
             v -> switchTab(TAB_ABOUT)));
-        container.addView(row2);
+        container.addView(row);
 
         return container;
     }
 
-    private View quickTile(int iconRes, int iconColor, int badgeBg, int titleRes, int subRes,
-                           boolean rightMargin, View.OnClickListener l) {
+    private View quickMenuTile(int iconRes, int iconColor, int labelRes,
+                               boolean rightMargin, View.OnClickListener l) {
         LinearLayout tile = new LinearLayout(this);
-        tile.setOrientation(LinearLayout.HORIZONTAL);
-        tile.setGravity(Gravity.CENTER_VERTICAL);
-        tile.setMinimumHeight(dp(70));
-        tile.setPadding(dp(11), dp(12), dp(8), dp(12));
-        tile.setBackground(UiHelper.ripple(this, UiHelper.pillBg(this, 0xFF192130, 0xFF232E41, 16), 16));
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        tile.setMinimumHeight(dp(92));
+        tile.setPadding(dp(4), dp(12), dp(4), dp(10));
+        tile.setBackground(UiHelper.ripple(this, UiHelper.pillBg(this, 0xFF162134, 0xFF23324D, 16), 16));
         tile.setOnClickListener(l);
 
-        FrameLayout badge = new FrameLayout(this);
-        badge.setBackground(UiHelper.pillBg(this, badgeBg, 0, 11));
-        badge.addView(UiHelper.icon(this, iconRes, iconColor, 18),
-            new FrameLayout.LayoutParams(dp(18), dp(18), Gravity.CENTER));
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(34), dp(34));
-        blp.rightMargin = dp(10);
-        tile.addView(badge, blp);
+        ImageView iv = UiHelper.icon(this, iconRes, iconColor, 26);
+        tile.addView(iv);
 
-        LinearLayout col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        TextView t = UiHelper.text(this, getString(titleRes), 12.5f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
-        t.setMaxLines(2);
-        t.setEllipsize(TextUtils.TruncateAt.END);
-        col.addView(t);
+        TextView label = UiHelper.text(this, getString(labelRes), 11f, 0xFFD5DFED, UiHelper.TF_MEDIUM);
+        label.setGravity(Gravity.CENTER_HORIZONTAL);
+        label.setMaxLines(2);
+        label.setEllipsize(TextUtils.TruncateAt.END);
+        label.setLineSpacing(dp(2), 1f);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tlp.topMargin = dp(8);
+        tile.addView(label, tlp);
 
-        TextView s = UiHelper.text(this, getString(subRes), 10.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
-        s.setSingleLine(true);
-        s.setEllipsize(TextUtils.TruncateAt.END);
-        s.setPadding(0, dp(3), 0, 0);
-        col.addView(s);
-        tile.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        ImageView chev = UiHelper.icon(this, R.drawable.ui_chevron, 0xFF64748B, 14);
-        ((LinearLayout.LayoutParams) chev.getLayoutParams()).leftMargin = dp(4);
-        tile.addView(chev);
-
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(96), 1f);
         if (rightMargin) lp.rightMargin = dp(8);
         tile.setLayoutParams(lp);
         return tile;
@@ -882,50 +820,41 @@ public class MainActivity extends Activity {
         boolean autoEnabled = FpsApplier.isAutoEnabled(this);
         boolean svcRunning = Auto120Service.isRunning();
 
-        if (statusPill != null) {
-            if (!pkFound) {
-                styleStatusPill(getString(R.string.chip_pk_missing), UiHelper.COL_WARN, 0xFF2B2112, 0xFF573E18, false);
-            } else if (autoEnabled) {
-                styleStatusPill(getString(R.string.chip_active), UiHelper.COL_EMERALD_TEXT, 0xFF12322C, 0xFF1F544A, true);
-            } else {
-                styleStatusPill(getString(R.string.chip_manual), UiHelper.COL_PRIMARY, 0xFF11263B, 0xFF1F476E, false);
-            }
-        }
-
         if (autoSwitch != null && autoSwitch.isChecked() != autoEnabled) {
             updatingServiceSwitch = true;
             autoSwitch.setChecked(autoEnabled);
             updatingServiceSwitch = false;
         }
 
-        if (serviceTitle != null && serviceSub != null && serviceIcon != null) {
-            if (!autoEnabled) {
+        if (serviceTitle != null && serviceSub != null && serviceBadge != null && serviceBadgeIcon != null) {
+            if (!pkFound) {
+                serviceTitle.setText(R.string.service_pk_missing_title);
+                serviceSub.setText(R.string.pk_not_found_long);
+                serviceBadge.setBackground(UiHelper.pillBg(this, 0xFF451A03, 0xFFF59E0B, 99));
+                serviceBadgeIcon.setImageResource(R.drawable.ui_info);
+                serviceBadgeIcon.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFBBF24));
+            } else if (!autoEnabled) {
                 serviceTitle.setText(R.string.service_paused_title);
-                serviceSub.setText(R.string.service_paused_sub);
-                serviceIcon.setImageTintList(android.content.res.ColorStateList.valueOf(UiHelper.COL_MUTED));
+                serviceSub.setText(R.string.service_paused_sub_tap);
+                serviceBadge.setBackground(UiHelper.pillBg(this, 0xFF1E293B, 0xFF334155, 99));
+                serviceBadgeIcon.setImageResource(R.drawable.ui_zap);
+                serviceBadgeIcon.setImageTintList(android.content.res.ColorStateList.valueOf(UiHelper.COL_MUTED));
             } else if (svcRunning) {
-                serviceTitle.setText(R.string.service_active_title);
-                serviceSub.setText(R.string.service_active_sub);
-                serviceIcon.setImageTintList(android.content.res.ColorStateList.valueOf(UiHelper.COL_TEAL));
+                serviceTitle.setText(R.string.service_running_title);
+                serviceSub.setText(getString(R.string.service_running_sub, activeHz));
+                serviceBadge.setBackground(UiHelper.pillBg(this, 0xFF10B981, 0xFF34D399, 99));
+                serviceBadgeIcon.setImageResource(R.drawable.ui_check);
+                serviceBadgeIcon.setImageTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
             } else {
                 serviceTitle.setText(R.string.service_starting_title);
                 serviceSub.setText(R.string.service_starting_sub);
-                serviceIcon.setImageTintList(android.content.res.ColorStateList.valueOf(UiHelper.COL_PRIMARY));
+                serviceBadge.setBackground(UiHelper.pillBg(this, 0xFF0EA5E9, 0xFF38BDF8, 99));
+                serviceBadgeIcon.setImageResource(R.drawable.ui_zap);
+                serviceBadgeIcon.setImageTintList(android.content.res.ColorStateList.valueOf(Color.WHITE));
             }
         }
 
         refreshHomeGames();
-    }
-
-    private void styleStatusPill(String text, int accent, int bgFill, int stroke, boolean showCheck) {
-        statusPill.setBackground(UiHelper.pillBg(this, bgFill, stroke, 99));
-        GradientDrawable dot = new GradientDrawable();
-        dot.setShape(GradientDrawable.OVAL);
-        dot.setColor(accent);
-        statusPillDot.setBackground(dot);
-        statusPillIcon.setVisibility(showCheck ? View.VISIBLE : View.GONE);
-        statusPillText.setText(text);
-        statusPillText.setTextColor(accent);
     }
 
     private void updateLiveFpsDisplay(float fps) {
@@ -937,8 +866,8 @@ public class MainActivity extends Activity {
         String num = String.format(Locale.US, "%.1f", fps);
         String full = num + " FPS";
         SpannableStringBuilder ssb = new SpannableStringBuilder(full);
-        ssb.setSpan(new RelativeSizeSpan(0.72f), num.length(), full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        ssb.setSpan(new ForegroundColorSpan(0xFF60A5FA), num.length(), full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ssb.setSpan(new RelativeSizeSpan(0.46f), num.length(), full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        ssb.setSpan(new ForegroundColorSpan(0xFFA5B4CB), num.length(), full.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         liveFpsValue.setText(ssb);
     }
 
@@ -1935,7 +1864,7 @@ public class MainActivity extends Activity {
 
     /** Lightweight passive Choreographer sampler that measures real screen FPS on the Home dashboard. */
     private final class LiveFpsSampler implements Choreographer.FrameCallback {
-        private final long[] dts = new long[180];
+        private final long[] dts = new long[24];
         private int count = 0;
         private long lastNs = 0L;
         private long lastReportNs = 0L;
@@ -1973,12 +1902,15 @@ public class MainActivity extends Activity {
             lastNs = frameTimeNanos;
             if (lastReportNs == 0L) {
                 lastReportNs = frameTimeNanos;
-            } else if (frameTimeNanos - lastReportNs >= 700_000_000L && count >= 8) {
+            } else if (frameTimeNanos - lastReportNs >= 350_000_000L && count >= 6) {
                 lastReportNs = frameTimeNanos;
                 long[] sample = Arrays.copyOf(dts, count);
                 Arrays.sort(sample);
                 float fps = 1_000_000_000f / sample[sample.length / 2];
                 updateLiveFpsDisplay(fps);
+                if (fpsGraphView != null) {
+                    fpsGraphView.addSample(fps);
+                }
             }
             Choreographer.getInstance().postFrameCallback(this);
         }

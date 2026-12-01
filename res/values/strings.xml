@@ -308,4 +308,17 @@
     <string name="menu_setup_guide">Setup guide</string>
     <string name="menu_app_info">Open App info</string>
     <string name="menu_check_override">Check override</string>
+    <string name="dash_display_refresh_rate">Display Refresh Rate</string>
+    <string name="dash_fps_label">FPS</string>
+    <string name="service_running_title">Service running</string>
+    <string name="service_running_sub">Auto-applying %dHz</string>
+    <string name="service_paused_sub_tap">Tap to enable background service</string>
+    <string name="service_pk_missing_title">PowerKeeper missing</string>
+    <string name="my_games_title">My Games</string>
+    <string name="my_games_empty">Tap View All to select games</string>
+    <string name="quick_menu_title">Quick Menu</string>
+    <string name="qm_refresh_rate">Refresh Rate\nSettings</string>
+    <string name="qm_game_mgmt">Game\nManagement</string>
+    <string name="qm_extra_tools">Additional\nTools</string>
+    <string name="qm_about">About\nZXHyper</string>
 </resources>

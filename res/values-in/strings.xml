@@ -300,4 +300,17 @@
     <string name="menu_setup_guide">Panduan setup</string>
     <string name="menu_app_info">Buka Info aplikasi</string>
     <string name="menu_check_override">Cek override</string>
+    <string name="dash_display_refresh_rate">Refresh Rate Layar</string>
+    <string name="dash_fps_label">FPS</string>
+    <string name="service_running_title">Layanan berjalan</string>
+    <string name="service_running_sub">Menerapkan %dHz otomatis</string>
+    <string name="service_paused_sub_tap">Ketuk untuk mengaktifkan layanan</string>
+    <string name="service_pk_missing_title">PowerKeeper tidak ada</string>
+    <string name="my_games_title">Game Saya</string>
+    <string name="my_games_empty">Ketuk Lihat semua untuk memilih game</string>
+    <string name="quick_menu_title">Menu Cepat</string>
+    <string name="qm_refresh_rate">Setelan\nRefresh Rate</string>
+    <string name="qm_game_mgmt">Kelola\nGame</string>
+    <string name="qm_extra_tools">Alat\nTambahan</string>
+    <string name="qm_about">Tentang\nZXHyper</string>
 </resources>
