@@ -21,10 +21,14 @@ public class ZXHyperWidget extends AppWidgetProvider {
 
     /** Redraws every placed widget. Safe to call from anywhere state changes. */
     public static void updateAll(Context ctx) {
-        AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
-        int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, ZXHyperWidget.class));
-        if (ids == null || ids.length == 0) return;
-        mgr.updateAppWidget(ids, build(ctx));
+        try {
+            AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+            if (mgr == null) return;
+            int[] ids = mgr.getAppWidgetIds(new ComponentName(ctx, ZXHyperWidget.class));
+            if (ids == null || ids.length == 0) return;
+            mgr.updateAppWidget(ids, build(ctx));
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Asks the launcher to place the widget (shows the system preview dialog). */

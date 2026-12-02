@@ -355,4 +355,47 @@
     <string name="theme_accent_purple">Cyber Purple</string>
     <string name="theme_accent_emerald">Emerald Mint</string>
     <string name="qm_settings">Settings\n&amp; Theme</string>
+
+    <!-- Phase 2: Smart Game Mode & Game Profiles -->
+    <string name="sgm_status_running">Running · %dHz</string>
+    <string name="sgm_status_starting">Starting · %dHz</string>
+    <string name="sgm_status_paused">Paused</string>
+    <string name="sgm_status_unavailable">Unavailable</string>
+    <string name="sgm_metric_service">Service</string>
+    <string name="sgm_metric_global">Global Default</string>
+    <string name="sgm_metric_profiles">Managed</string>
+    <string name="sgm_svc_active">Active</string>
+    <string name="sgm_svc_starting">Starting</string>
+    <string name="sgm_svc_paused">Paused</string>
+    <string name="sgm_svc_missing">Missing</string>
+    <string name="sgm_custom_count">%d custom</string>
+    <string name="sgm_all_default">All default</string>
+    <string name="sgm_global_rate_section">Global Default Refresh Rate</string>
+    <string name="sgm_global_rate_hint">Applied to managed games using Global Default.</string>
+    <string name="sgm_system_limit_warn">Display setting is %1$dHz. Open Display settings to unlock higher rates.</string>
+    <string name="sgm_controls_section">Gaming Controls</string>
+    <string name="sgm_apply_now">Apply overrides now</string>
+    <string name="sgm_managed_section">Managed Game Profiles</string>
+    <string name="sgm_reset_all">Reset all</string>
+    <string name="sgm_reset_all_title">Reset all game profiles?</string>
+    <string name="sgm_reset_all_body">All custom per-game refresh rates will revert to Global Default (%dHz).</string>
+    <string name="sgm_reset_all_done">All game profiles reset to Global Default (%dHz)</string>
+    <string name="sgm_empty_games">No games or apps selected yet. Open Game Management to add apps.</string>
+    <string name="sgm_open_games">Open Game Management</string>
+    <string name="sgm_shortcuts_section">Shortcuts &amp; Settings</string>
+    <string name="sgm_open_rate_settings">Refresh rate verification</string>
+    <string name="sgm_open_rate_settings_sub">Test active display mode &amp; frame pacing</string>
+    <string name="sgm_open_all_settings">All Settings &amp; Theme</string>
+    <string name="sgm_open_all_settings_sub">Accent theme, permissions &amp; diagnostics</string>
+    <string name="sgm_card_summary">%1$d managed · %2$d custom</string>
+    <string name="sgm_card_summary_default">%d managed · Global Default</string>
+    <string name="profile_global_badge">Global · %d Hz</string>
+    <string name="profile_custom_badge">Custom · %d Hz</string>
+    <string name="profile_status_default">Profile: Global default (%d Hz)</string>
+    <string name="profile_status_custom">Profile: Custom override (%d Hz)</string>
+    <string name="profile_not_managed_hint">Not in managed list yet — add to ZXHyper below to include in overrides.</string>
+    <string name="profile_reset_default">Reset to Global Default (%d Hz)</string>
+    <string name="profile_default_short">Default</string>
+    <string name="profile_custom_short">Custom</string>
+    <string name="profile_global_short">Global default</string>
 </resources>

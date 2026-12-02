@@ -2,6 +2,15 @@
 
 All notable changes to **ZXHyper** (`com.zxhyper.app`) are documented in this file.
 
+## V2.3 - 2026-12-02
+- Upgraded Smart Game Mode into a unified gaming control panel displaying live service status, active Global Default refresh rate, managed/custom profile counts, system refresh-rate/PowerKeeper warnings, a dynamic device-supported Global Default selector, background override & auto-add controls, managed game profiles list with loading/empty/error states, bulk "Reset all" with confirmation, and direct shortcuts to Game Management and Settings.
+- Enhanced Game Profiles across Home, Games tab, and Smart Game Mode with clear visual distinction between Global Default and custom per-game refresh rates, a live profile status pill, unmanaged-app guidance, explicit "Reset to Global Default" action, responsive auto-sizing rate buttons, and duplicate-action guards.
+- Preserved all core Hyper120 refresh-rate engines, PowerKeeper/Joyose integration, background services, game detection, boot receiver, and storage layers.
+
+## V2.2 - 2026-12-02
+- Fixed fatal `NullPointerException` during `MainActivity.onCreate()` in `buildSmartGameModeCard()` caused by accessing `getLayoutParams()` on `smartGameModeStatus` before attaching `LayoutParams` to its parent `LinearLayout`.
+- Guarded `ZXHyperWidget.updateAll()` against null `AppWidgetManager` or widget broadcast exceptions on restricted profiles/devices.
+
 ## V2.1 - 2026-12-01
 - Fixed "app keeps stopping" crashes on Android 14+ by specifying explicit `RECEIVER_EXPORTED` flags for dynamically registered screen receivers in `Auto120Service`.
 - Added explicit `ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE` type specification for foreground service notifications on Android 14+ (API 34+).

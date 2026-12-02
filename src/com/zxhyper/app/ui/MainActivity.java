@@ -151,8 +151,10 @@ public class MainActivity extends Activity {
     private TextView smartGameModeSub;
     private FrameLayout smartGameModeBadge;
 
-    // Rate settings sheet widgets (bound while sheet is open)
+    // Rate settings & game profile sheet widgets (bound while sheet is open)
     private Dialog rateSheetDialog;
+    private Dialog gameSheetDialog;
+    private Runnable refreshSmartGameModeUi;
     private TextView sheetHzBadge;
     private TextView sheetCaption;
     private TextView sheetApplyBtn;
@@ -366,6 +368,13 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         ui.removeCallbacks(hideUndoRunnable);
         if (liveSampler != null) liveSampler.stop();
+        refreshSmartGameModeUi = null;
+        if (gameSheetDialog != null && gameSheetDialog.isShowing()) {
+            gameSheetDialog.dismiss();
+        }
+        if (rateSheetDialog != null && rateSheetDialog.isShowing()) {
+            rateSheetDialog.dismiss();
+        }
         allApps.clear();
         filteredApps.clear();
         if (gamesAdapter != null) gamesAdapter.notifyDataSetChanged();
@@ -889,7 +898,7 @@ public class MainActivity extends Activity {
         tile.setBackground(UiHelper.ripple(this, null, 14));
         LinearLayout.LayoutParams tlp = weightedGrid
             ? new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            : new LinearLayout.LayoutParams(dp(80), ViewGroup.LayoutParams.WRAP_CONTENT);
+            : new LinearLayout.LayoutParams(dp(84), ViewGroup.LayoutParams.WRAP_CONTENT);
         if (!weightedGrid) {
             tlp.rightMargin = dp(4);
         }
@@ -918,15 +927,33 @@ public class MainActivity extends Activity {
         nlp.topMargin = dp(8);
         tile.addView(name, nlp);
 
+        int ownFps = FpsApplier.getGameFps(this, e.packageName);
+        boolean isCustom = ownFps > 0;
         int fps = resolveGameBadgeFps(e);
-        int rateCol = fps > 60 ? UiHelper.COL_PRIMARY : 0xFF94A3B8;
-        TextView rateText = UiHelper.text(this, fps + "Hz", 12f, rateCol, UiHelper.TF_BOLD);
+        int accent = UiHelper.getAccentColor(this);
+        int rateCol = isCustom ? accent : (fps > 60 ? UiHelper.COL_PRIMARY : 0xFF94A3B8);
+        int pillFill = isCustom ? UiHelper.alpha(accent, 0.16f) : 0xFF141E30;
+        int pillStroke = isCustom ? UiHelper.alpha(accent, 0.55f) : 0xFF23324D;
+
+        TextView rateText = UiHelper.text(this, fps + "Hz", 11.5f, rateCol, UiHelper.TF_BOLD);
         rateText.setGravity(Gravity.CENTER);
         rateText.setSingleLine(true);
+        rateText.setPadding(dp(8), dp(2), dp(8), dp(2));
+        rateText.setBackground(UiHelper.pillBg(this, pillFill, pillStroke, 99));
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        rlp.topMargin = dp(3);
+        rlp.topMargin = dp(4);
         tile.addView(rateText, rlp);
+
+        TextView profileType = UiHelper.text(this,
+            getString(isCustom ? R.string.profile_custom_short : R.string.profile_default_short),
+            10f, isCustom ? accent : UiHelper.COL_DIM, isCustom ? UiHelper.TF_BOLD : UiHelper.TF_REGULAR);
+        profileType.setGravity(Gravity.CENTER);
+        profileType.setSingleLine(true);
+        LinearLayout.LayoutParams ptlp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ptlp.topMargin = dp(2);
+        tile.addView(profileType, ptlp);
 
         return tile;
     }
@@ -1061,8 +1088,10 @@ public class MainActivity extends Activity {
         smartGameModeStatus = UiHelper.text(this, "", 11.5f, UiHelper.getAccentColor(this), UiHelper.TF_BOLD);
         smartGameModeStatus.setPadding(dp(8), dp(2), dp(8), dp(2));
         smartGameModeStatus.setBackground(UiHelper.pillBg(this, 0x1A22D3EE, 0x4022D3EE, 99));
-        ((LinearLayout.LayoutParams) smartGameModeStatus.getLayoutParams()).leftMargin = dp(8);
-        titleRow.addView(smartGameModeStatus);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.leftMargin = dp(8);
+        titleRow.addView(smartGameModeStatus, slp);
         col.addView(titleRow);
 
         smartGameModeSub = UiHelper.text(this, getString(R.string.smart_game_mode_desc), 12.5f, 0xFF9FB0C7, UiHelper.TF_REGULAR);
@@ -1159,19 +1188,41 @@ public class MainActivity extends Activity {
 
         if (smartGameModeStatus != null && smartGameModeSub != null) {
             int appCount = selectedPackages != null ? selectedPackages.size() : 0;
-            if (autoEnabled && pkFound) {
-                smartGameModeStatus.setText(getString(R.string.smart_game_mode_active, activeHz));
-                smartGameModeStatus.setTextColor(UiHelper.getAccentColor(this));
-                smartGameModeSub.setText(getString(R.string.smart_game_mode_desc));
+            int customCount = countCustomProfiles();
+            int accent = UiHelper.getAccentColor(this);
+            if (!pkFound) {
+                smartGameModeStatus.setText(R.string.sgm_status_unavailable);
+                smartGameModeStatus.setTextColor(UiHelper.COL_WARN);
+                smartGameModeStatus.setBackground(UiHelper.pillBg(this,
+                    UiHelper.alpha(UiHelper.COL_WARN, 0.14f),
+                    UiHelper.alpha(UiHelper.COL_WARN, 0.40f), 99));
+                smartGameModeSub.setText(R.string.pk_not_found_long);
                 if (smartGameModeBadge != null) {
                     smartGameModeBadge.setBackground(UiHelper.pillBg(this,
-                        UiHelper.alpha(UiHelper.getAccentColor(this), 0.16f),
-                        UiHelper.alpha(UiHelper.getAccentColor(this), 0.40f), 12));
+                        UiHelper.alpha(UiHelper.COL_WARN, 0.14f),
+                        UiHelper.alpha(UiHelper.COL_WARN, 0.35f), 12));
+                }
+            } else if (autoEnabled) {
+                smartGameModeStatus.setText(getString(R.string.smart_game_mode_active, activeHz));
+                smartGameModeStatus.setTextColor(accent);
+                smartGameModeStatus.setBackground(UiHelper.pillBg(this,
+                    UiHelper.alpha(accent, 0.14f),
+                    UiHelper.alpha(accent, 0.40f), 99));
+                smartGameModeSub.setText(customCount > 0
+                    ? getString(R.string.sgm_card_summary, appCount, customCount)
+                    : getString(R.string.sgm_card_summary_default, appCount));
+                if (smartGameModeBadge != null) {
+                    smartGameModeBadge.setBackground(UiHelper.pillBg(this,
+                        UiHelper.alpha(accent, 0.16f),
+                        UiHelper.alpha(accent, 0.40f), 12));
                 }
             } else {
                 smartGameModeStatus.setText(R.string.smart_game_mode_paused);
                 smartGameModeStatus.setTextColor(UiHelper.COL_MUTED);
-                smartGameModeSub.setText(R.string.service_paused_sub_tap);
+                smartGameModeStatus.setBackground(UiHelper.pillBg(this, 0xFF1E293B, 0xFF334155, 99));
+                smartGameModeSub.setText(customCount > 0
+                    ? getString(R.string.sgm_card_summary, appCount, customCount)
+                    : getString(R.string.service_paused_sub_tap));
                 if (smartGameModeBadge != null) {
                     smartGameModeBadge.setBackground(UiHelper.pillBg(this, 0xFF1E293B, 0xFF334155, 12));
                 }
@@ -1179,6 +1230,37 @@ public class MainActivity extends Activity {
         }
 
         refreshHomeGames();
+        if (refreshSmartGameModeUi != null) {
+            refreshSmartGameModeUi.run();
+        }
+    }
+
+    private int countCustomProfiles() {
+        if (selectedPackages == null || selectedPackages.isEmpty()) return 0;
+        int count = 0;
+        for (String pkg : selectedPackages) {
+            if (pkg != null && FpsApplier.getGameFps(this, pkg) > 0) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private AppEntry resolveAppEntry(String pkg) {
+        if (pkg == null) return null;
+        for (AppEntry e : allApps) {
+            if (pkg.equals(e.packageName)) return e;
+        }
+        try {
+            PackageManager pm = getPackageManager();
+            ApplicationInfo ai = pm.getApplicationInfo(pkg, 0);
+            String label = pm.getApplicationLabel(ai).toString();
+            Drawable icon = smallIcon(pm.getApplicationIcon(ai));
+            boolean isGame = FpsApplier.isGameApp(ai) || GameCaps.get(pkg) != null;
+            return new AppEntry(label, pkg, icon, isGame);
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private void updateLiveFpsDisplay(float fps) {
@@ -1335,58 +1417,116 @@ public class MainActivity extends Activity {
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = UiHelper.text(this, getString(R.string.smart_game_mode_title), 20, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        head.addView(UiHelper.chip(this, getString(R.string.smart_game_mode_sub), UiHelper.getAccentColor(this)));
+        TextView statusChip = UiHelper.chip(this, "", UiHelper.getAccentColor(this));
+        head.addView(statusChip);
         content.addView(head);
 
         TextView desc = UiHelper.text(this, getString(R.string.smart_game_mode_desc), 13, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
         desc.setLineSpacing(dp(3), 1f);
-        desc.setPadding(0, dp(8), 0, dp(14));
+        desc.setPadding(0, dp(8), 0, dp(12));
         content.addView(desc);
 
-        // Quick rate preset row
-        TextView presetLabel = UiHelper.overline(this, "Performance Mode Presets", UiHelper.COL_DIM);
-        presetLabel.setPadding(0, 0, 0, dp(8));
-        content.addView(presetLabel);
+        // Live system telemetry summary row (Service status, Global Default, Managed/Custom count)
+        LinearLayout metricsRow = new LinearLayout(this);
+        metricsRow.setOrientation(LinearLayout.HORIZONTAL);
 
-        LinearLayout presets = new LinearLayout(this);
-        presets.setOrientation(LinearLayout.HORIZONTAL);
-        int[] presetRates = {120, 90, 60};
-        String[] presetNames = {"Max 120Hz", "Balanced 90Hz", "Battery 60Hz"};
-        for (int i = 0; i < 3; i++) {
-            final int rate = presetRates[i];
-            TextView btn = UiHelper.text(this, presetNames[i], 12.5f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
-            btn.setGravity(Gravity.CENTER);
-            btn.setPadding(dp(8), dp(10), dp(8), dp(10));
-            btn.setBackground(UiHelper.ripple(this, UiHelper.pillBg(this, 0xFF141F32, 0xFF233550, 14), 14));
-            btn.setOnClickListener(v -> {
-                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+        TextView svcMetricVal = UiHelper.text(this, "", 14f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        TextView svcMetricSub = UiHelper.text(this, "", 10.5f, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
+        metricsRow.addView(buildSgmMetricTile(getString(R.string.sgm_metric_service), svcMetricVal, svcMetricSub, true));
+
+        TextView globalMetricVal = UiHelper.text(this, "", 14f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        TextView globalMetricSub = UiHelper.text(this, "", 10.5f, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
+        metricsRow.addView(buildSgmMetricTile(getString(R.string.sgm_metric_global), globalMetricVal, globalMetricSub, true));
+
+        TextView profilesMetricVal = UiHelper.text(this, "", 14f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        TextView profilesMetricSub = UiHelper.text(this, "", 10.5f, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
+        metricsRow.addView(buildSgmMetricTile(getString(R.string.sgm_metric_profiles), profilesMetricVal, profilesMetricSub, false));
+
+        content.addView(metricsRow, UiHelper.matchWrap(this, 0));
+
+        // Conditional warning banner (PowerKeeper missing or system refresh rate capped at 60Hz)
+        LinearLayout warnBanner = new LinearLayout(this);
+        warnBanner.setOrientation(LinearLayout.HORIZONTAL);
+        warnBanner.setGravity(Gravity.CENTER_VERTICAL);
+        warnBanner.setBackground(UiHelper.ripple(this, UiHelper.pillBg(this,
+            UiHelper.alpha(UiHelper.COL_WARN, 0.10f), UiHelper.alpha(UiHelper.COL_WARN, 0.36f), 14), 14));
+        warnBanner.setPadding(dp(12), dp(10), dp(12), dp(10));
+        ImageView warnIcon = UiHelper.icon(this, R.drawable.ui_info, UiHelper.COL_WARN, 18);
+        ((LinearLayout.LayoutParams) warnIcon.getLayoutParams()).rightMargin = dp(10);
+        warnBanner.addView(warnIcon);
+        TextView warnText = UiHelper.text(this, "", 12.5f, UiHelper.COL_WARN, UiHelper.TF_MEDIUM);
+        warnText.setLineSpacing(dp(2), 1f);
+        warnBanner.addView(warnText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        warnBanner.setVisibility(View.GONE);
+        content.addView(warnBanner, UiHelper.matchWrap(this, 10));
+
+        // Global Default Refresh Rate selector built dynamically from device-supported rates
+        TextView rateSecLabel = UiHelper.overline(this, getString(R.string.sgm_global_rate_section), UiHelper.COL_DIM);
+        rateSecLabel.setPadding(0, dp(16), 0, dp(4));
+        content.addView(rateSecLabel);
+
+        TextView rateHint = UiHelper.text(this, getString(R.string.sgm_global_rate_hint), 12f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        rateHint.setPadding(0, 0, 0, dp(10));
+        content.addView(rateHint);
+
+        LinearLayout rateSeg = new LinearLayout(this);
+        rateSeg.setOrientation(LinearLayout.HORIZONTAL);
+        rateSeg.setBackground(UiHelper.pillBg(this, UiHelper.alpha(0xFF000000, 0.28f), UiHelper.COL_OUTLINE, 16));
+        rateSeg.setPadding(dp(4), dp(4), dp(4), dp(4));
+        final List<TextView> sgmRateSegs = new ArrayList<>();
+        int[] supportedRates = FpsApplier.selectableRates(this);
+        for (int i = 0; i < supportedRates.length; i++) {
+            final int rate = supportedRates[i];
+            TextView segBtn = UiHelper.text(this, rate + "Hz", 13.5f, UiHelper.COL_MUTED, UiHelper.TF_BOLD);
+            segBtn.setGravity(Gravity.CENTER);
+            segBtn.setSingleLine(true);
+            segBtn.setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, TypedValue.COMPLEX_UNIT_SP);
+            segBtn.setTag(rate);
+            segBtn.setOnClickListener(v -> {
                 if (FpsApplier.isRateLocked(this, rate)) {
-                    Toast.makeText(this, getString(R.string.rate_locked, FpsApplier.getSystemRefreshSetting(this), rate), Toast.LENGTH_LONG).show();
+                    v.performHapticFeedback(HapticFeedbackConstants.REJECT);
+                    Toast.makeText(this, getString(R.string.rate_locked,
+                        FpsApplier.getSystemRefreshSetting(this), rate), Toast.LENGTH_LONG).show();
                     return;
                 }
+                if (FpsApplier.getTargetFps(this) == rate) {
+                    return;
+                }
+                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                if (rate > 120) {
+                    Toast.makeText(this, getString(R.string.main_caption_high, rate), Toast.LENGTH_LONG).show();
+                }
                 FpsApplier.setTargetFps(this, rate);
-                refreshDashboardState();
                 if (FpsApplier.isAutoEnabled(this)) syncServiceState(true);
-                applyNow(true, "Preset " + rate + "Hz");
-                Toast.makeText(this, "Applied " + rate + "Hz preset", Toast.LENGTH_SHORT).show();
+                applyNow(false, "Smart Game Mode " + rate + "Hz");
+                ZXHyperTileService.requestTileSync(this);
+                if (gamesAdapter != null) gamesAdapter.notifyDataSetChanged();
+                Toast.makeText(this, getString(R.string.btn_sent, rate, selectedPackages.size()), Toast.LENGTH_SHORT).show();
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (i < 2) lp.rightMargin = dp(6);
-            presets.addView(btn, lp);
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(0, dp(42), 1f);
+            if (i > 0) slp.leftMargin = dp(4);
+            rateSeg.addView(segBtn, slp);
+            sgmRateSegs.add(segBtn);
         }
-        content.addView(presets);
+        content.addView(rateSeg);
 
-        content.addView(UiHelper.divider(this, 0));
+        // Gaming controls section
+        TextView ctrlLabel = UiHelper.overline(this, getString(R.string.sgm_controls_section), UiHelper.COL_DIM);
+        ctrlLabel.setPadding(0, dp(16), 0, dp(4));
+        content.addView(ctrlLabel);
 
-        // Switches for background override & auto-add
+        final boolean[] syncingSgmSwitches = {false};
+
         Switch bgSwitch = UiHelper.styledSwitch(this);
         bgSwitch.setChecked(FpsApplier.isAutoEnabled(this));
         LinearLayout bgRow = UiHelper.row(this, R.drawable.ui_zap, UiHelper.getAccentColor(this),
             getString(R.string.set_bg_title), getString(R.string.set_bg_sub), bgSwitch, null);
         bgRow.setOnClickListener(v -> bgSwitch.toggle());
         bgSwitch.setOnCheckedChangeListener((b, on) -> {
+            if (syncingSgmSwitches[0]) return;
             FpsApplier.setAutoEnabled(this, on);
             syncServiceState(on);
+            ZXHyperTileService.requestTileSync(this);
             refreshDashboardState();
         });
         content.addView(bgRow);
@@ -1398,24 +1538,369 @@ public class MainActivity extends Activity {
             getString(R.string.set_add_title), getString(R.string.set_add_sub), addSwitch, null);
         addRow.setOnClickListener(v -> addSwitch.toggle());
         addSwitch.setOnCheckedChangeListener((b, on) -> {
+            if (syncingSgmSwitches[0]) return;
             FpsApplier.setAutoAddGamesEnabled(this, on);
             if (on) {
                 selectedPackages = FpsApplier.syncInstalledGames(this);
+                updateFilterChips();
+                refreshList();
+                refreshHomeGames();
                 applyNow(false, "Auto-add on");
+                loadInstalledAppsAsync();
+            } else {
+                appendLog("Auto-add games off");
+                if (refreshSmartGameModeUi != null) refreshSmartGameModeUi.run();
             }
         });
         content.addView(addRow);
-        content.addView(UiHelper.divider(this, 58));
 
-        // Shortcut to Game Profiles
+        TextView applyBtn = UiHelper.button(this, getString(R.string.sgm_apply_now), R.drawable.ui_zap, true, v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+            applyNow(false, "Smart Game Mode");
+            int eff = FpsApplier.getEffectiveTargetFps(this);
+            Toast.makeText(this, FpsApplier.isPowerKeeperInstalled(this)
+                ? getString(R.string.btn_sent, eff, selectedPackages.size())
+                : getString(R.string.btn_pk_not_found), Toast.LENGTH_SHORT).show();
+        });
+        ((LinearLayout.LayoutParams) applyBtn.getLayoutParams()).topMargin = dp(10);
+        content.addView(applyBtn);
+
+        TextView sgmLastApplied = UiHelper.text(this, lastAppliedSummary, 11.5f, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
+        sgmLastApplied.setGravity(Gravity.CENTER);
+        sgmLastApplied.setPadding(0, dp(8), 0, dp(4));
+        content.addView(sgmLastApplied, UiHelper.matchWrap(this, 0));
+
+        content.addView(UiHelper.divider(this, 0));
+
+        // Managed Game Profiles section
+        LinearLayout profilesHeader = new LinearLayout(this);
+        profilesHeader.setOrientation(LinearLayout.HORIZONTAL);
+        profilesHeader.setGravity(Gravity.CENTER_VERTICAL);
+        profilesHeader.setPadding(0, dp(12), 0, dp(8));
+        TextView profilesLabel = UiHelper.overline(this, getString(R.string.sgm_managed_section), UiHelper.COL_DIM);
+        profilesHeader.addView(profilesLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView resetAllBtn = UiHelper.text(this, getString(R.string.sgm_reset_all), 12f, UiHelper.COL_WARN, UiHelper.TF_BOLD);
+        resetAllBtn.setGravity(Gravity.CENTER);
+        resetAllBtn.setPadding(dp(12), dp(6), dp(12), dp(6));
+        resetAllBtn.setBackground(UiHelper.ripple(this, UiHelper.pillBg(this,
+            UiHelper.alpha(UiHelper.COL_WARN, 0.12f), UiHelper.alpha(UiHelper.COL_WARN, 0.38f), 99), 99));
+        resetAllBtn.setOnClickListener(v -> {
+            int active = FpsApplier.getEffectiveTargetFps(this);
+            new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
+                .setTitle(R.string.sgm_reset_all_title)
+                .setMessage(getString(R.string.sgm_reset_all_body, active))
+                .setPositiveButton(R.string.sgm_reset_all, (dlg, which) -> {
+                    for (String pkg : selectedPackages) {
+                        if (pkg != null && FpsApplier.getGameFps(this, pkg) > 0) {
+                            FpsApplier.setGameFps(this, pkg, 0);
+                        }
+                    }
+                    if (gamesAdapter != null) gamesAdapter.notifyDataSetChanged();
+                    applyNow(false, "Reset game profiles");
+                    Toast.makeText(this, getString(R.string.sgm_reset_all_done, active), Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(R.string.dlg_close, null)
+                .show();
+        });
+        profilesHeader.addView(resetAllBtn);
+        content.addView(profilesHeader);
+
+        LinearLayout sgmGamesContainer = new LinearLayout(this);
+        sgmGamesContainer.setOrientation(LinearLayout.VERTICAL);
+        content.addView(sgmGamesContainer);
+
+        content.addView(UiHelper.divider(this, 0));
+
+        // Shortcuts & Settings section
+        TextView shortcutsLabel = UiHelper.overline(this, getString(R.string.sgm_shortcuts_section), UiHelper.COL_DIM);
+        shortcutsLabel.setPadding(0, dp(12), 0, dp(4));
+        content.addView(shortcutsLabel);
+
         content.addView(UiHelper.row(this, R.drawable.ui_apps_grid, UiHelper.COL_CYAN,
-            getString(R.string.qa_profiles_title), getString(R.string.qa_profiles_sub), null, v -> {
+            getString(R.string.sgm_open_games), getString(R.string.qa_profiles_sub), null, v -> {
                 if (rateSheetDialog != null) rateSheetDialog.dismiss();
                 switchTab(TAB_GAMES);
             }));
+        content.addView(UiHelper.divider(this, 58));
 
-        rateSheetDialog = UiHelper.sheet(this, content);
-        rateSheetDialog.show();
+        content.addView(UiHelper.row(this, R.drawable.ui_gauge, UiHelper.COL_PRIMARY,
+            getString(R.string.sgm_open_rate_settings), getString(R.string.sgm_open_rate_settings_sub), null,
+            v -> showRefreshRateSheet(false)));
+        content.addView(UiHelper.divider(this, 58));
+
+        content.addView(UiHelper.row(this, R.drawable.ui_settings, 0xFFF59E0B,
+            getString(R.string.stats_display_settings), getString(R.string.stats_display_settings_sub), null,
+            v -> UiHelper.openDisplaySettings(this)));
+        content.addView(UiHelper.divider(this, 58));
+
+        content.addView(UiHelper.row(this, R.drawable.ui_settings, UiHelper.getAccentColor(this),
+            getString(R.string.sgm_open_all_settings), getString(R.string.sgm_open_all_settings_sub), null,
+            v -> showSettingsSheet()));
+
+        final Dialog sheet = UiHelper.sheet(this, content);
+
+        refreshSmartGameModeUi = () -> {
+            if (isFinishing() || isDestroyed()) return;
+            boolean pkFound = FpsApplier.isPowerKeeperInstalled(this);
+            boolean autoEnabled = FpsApplier.isAutoEnabled(this);
+            boolean svcRunning = Auto120Service.isRunning();
+            int activeHz = FpsApplier.getEffectiveTargetFps(this);
+            int sysHz = FpsApplier.getSystemRefreshSetting(this);
+            int maxHz = FpsApplier.getMaxSupportedFps(this);
+            int managedCount = selectedPackages != null ? selectedPackages.size() : 0;
+            int customCount = countCustomProfiles();
+            int accent = UiHelper.getAccentColor(this);
+
+            if (!pkFound) {
+                UiHelper.setChip(this, statusChip, getString(R.string.sgm_status_unavailable), UiHelper.COL_WARN);
+            } else if (!autoEnabled) {
+                UiHelper.setChip(this, statusChip, getString(R.string.sgm_status_paused), UiHelper.COL_MUTED);
+            } else if (svcRunning) {
+                UiHelper.setChip(this, statusChip, getString(R.string.sgm_status_running, activeHz), accent);
+            } else {
+                UiHelper.setChip(this, statusChip, getString(R.string.sgm_status_starting, activeHz), UiHelper.COL_PRIMARY);
+            }
+
+            if (!pkFound) {
+                svcMetricVal.setText(R.string.sgm_svc_missing);
+                svcMetricVal.setTextColor(UiHelper.COL_WARN);
+            } else if (!autoEnabled) {
+                svcMetricVal.setText(R.string.sgm_svc_paused);
+                svcMetricVal.setTextColor(UiHelper.COL_MUTED);
+            } else if (svcRunning) {
+                svcMetricVal.setText(R.string.sgm_svc_active);
+                svcMetricVal.setTextColor(UiHelper.COL_EMERALD_TEXT);
+            } else {
+                svcMetricVal.setText(R.string.sgm_svc_starting);
+                svcMetricVal.setTextColor(UiHelper.COL_PRIMARY);
+            }
+            svcMetricSub.setText(getString(R.string.stat_pk) + ": "
+                + getString(pkFound ? R.string.found : R.string.missing));
+
+            globalMetricVal.setText(activeHz + "Hz");
+            globalMetricVal.setTextColor(activeHz > 60 ? accent : UiHelper.COL_TEXT);
+            globalMetricSub.setText(sysHz > 0
+                ? getString(R.string.stat_display) + " " + sysHz + "Hz"
+                : getString(R.string.stat_panel) + " " + maxHz + "Hz");
+
+            profilesMetricVal.setText(String.valueOf(managedCount));
+            profilesMetricVal.setTextColor(managedCount > 0 ? UiHelper.COL_TEXT : UiHelper.COL_MUTED);
+            profilesMetricSub.setText(customCount > 0
+                ? getString(R.string.sgm_custom_count, customCount)
+                : getString(R.string.sgm_all_default));
+
+            if (!pkFound) {
+                warnText.setText(R.string.pk_not_found_long);
+                warnBanner.setOnClickListener(null);
+                warnBanner.setVisibility(View.VISIBLE);
+            } else if (FpsApplier.isSystemRefreshTooLow(this)) {
+                warnText.setText(getString(R.string.sgm_system_limit_warn, sysHz));
+                warnBanner.setOnClickListener(v -> UiHelper.openDisplaySettings(this));
+                warnBanner.setVisibility(View.VISIBLE);
+            } else {
+                warnBanner.setVisibility(View.GONE);
+            }
+
+            for (TextView segBtn : sgmRateSegs) {
+                int r = (Integer) segBtn.getTag();
+                boolean on = r == activeHz;
+                boolean locked = FpsApplier.isRateLocked(this, r);
+                segBtn.setText(locked ? "\uD83D\uDD12 " + r : r + "Hz");
+                segBtn.setTextColor(on ? UiHelper.COL_ON_PRIMARY : locked ? UiHelper.COL_DIM : UiHelper.COL_MUTED);
+                segBtn.setBackground(on
+                    ? UiHelper.gradientBg(this, 12, accent, UiHelper.getAccentSecondary(this))
+                    : UiHelper.ripple(this, null, 12));
+            }
+
+            syncingSgmSwitches[0] = true;
+            bgSwitch.setChecked(autoEnabled);
+            addSwitch.setChecked(FpsApplier.isAutoAddGamesEnabled(this));
+            syncingSgmSwitches[0] = false;
+
+            sgmLastApplied.setText(lastAppliedSummary);
+            sgmLastApplied.setVisibility(TextUtils.isEmpty(lastAppliedSummary) ? View.GONE : View.VISIBLE);
+
+            resetAllBtn.setVisibility(customCount > 0 ? View.VISIBLE : View.GONE);
+
+            sgmGamesContainer.removeAllViews();
+            if (appsLoading && allApps.isEmpty()) {
+                LinearLayout loadBox = new LinearLayout(this);
+                loadBox.setOrientation(LinearLayout.HORIZONTAL);
+                loadBox.setGravity(Gravity.CENTER_VERTICAL);
+                loadBox.setPadding(dp(12), dp(14), dp(12), dp(14));
+                loadBox.setBackground(UiHelper.pillBg(this, UiHelper.COL_SURFACE_2, UiHelper.COL_OUTLINE, 16));
+                ProgressBar pb = new ProgressBar(this);
+                pb.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(accent));
+                LinearLayout.LayoutParams pblp = new LinearLayout.LayoutParams(dp(20), dp(20));
+                pblp.rightMargin = dp(12);
+                loadBox.addView(pb, pblp);
+                loadBox.addView(UiHelper.text(this, getString(R.string.loading_apps), 13f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR));
+                sgmGamesContainer.addView(loadBox);
+            } else if (appsLoadFailed && allApps.isEmpty()) {
+                LinearLayout errBox = new LinearLayout(this);
+                errBox.setOrientation(LinearLayout.VERTICAL);
+                errBox.setPadding(dp(14), dp(14), dp(14), dp(14));
+                errBox.setBackground(UiHelper.pillBg(this, UiHelper.COL_SURFACE_2, UiHelper.COL_OUTLINE, 16));
+                errBox.addView(UiHelper.text(this, getString(R.string.apps_load_failed), 13f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR));
+                TextView retry = actionChip(getString(R.string.check_retry), accent, v -> loadInstalledAppsAsync());
+                ((LinearLayout.LayoutParams) retry.getLayoutParams()).topMargin = dp(10);
+                errBox.addView(retry);
+                sgmGamesContainer.addView(errBox);
+            } else if (managedCount == 0) {
+                LinearLayout emptyBox = new LinearLayout(this);
+                emptyBox.setOrientation(LinearLayout.VERTICAL);
+                emptyBox.setPadding(dp(14), dp(14), dp(14), dp(14));
+                emptyBox.setBackground(UiHelper.pillBg(this, UiHelper.COL_SURFACE_2, UiHelper.COL_OUTLINE, 16));
+                TextView empTxt = UiHelper.text(this, getString(R.string.sgm_empty_games), 13f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+                empTxt.setLineSpacing(dp(3), 1f);
+                emptyBox.addView(empTxt);
+                TextView openBtn = actionChip(getString(R.string.sgm_open_games), accent, v -> {
+                    if (rateSheetDialog != null) rateSheetDialog.dismiss();
+                    switchTab(TAB_GAMES);
+                });
+                ((LinearLayout.LayoutParams) openBtn.getLayoutParams()).topMargin = dp(10);
+                emptyBox.addView(openBtn);
+                sgmGamesContainer.addView(emptyBox);
+            } else {
+                List<AppEntry> managedEntries = new ArrayList<>();
+                Set<String> addedSet = new HashSet<>();
+                for (AppEntry entry : allApps) {
+                    if (entry.isGame && selectedPackages.contains(entry.packageName) && addedSet.add(entry.packageName)) {
+                        managedEntries.add(entry);
+                    }
+                }
+                for (AppEntry entry : allApps) {
+                    if (!entry.isGame && selectedPackages.contains(entry.packageName) && addedSet.add(entry.packageName)) {
+                        managedEntries.add(entry);
+                    }
+                }
+                for (String pkg : selectedPackages) {
+                    if (pkg != null && !addedSet.contains(pkg)) {
+                        AppEntry fallback = resolveAppEntry(pkg);
+                        if (fallback != null && addedSet.add(pkg)) {
+                            managedEntries.add(fallback);
+                        }
+                    }
+                }
+                for (int i = 0; i < managedEntries.size(); i++) {
+                    AppEntry entry = managedEntries.get(i);
+                    View rowView = buildSgmProfileRow(entry, activeHz);
+                    LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    if (i > 0) rlp.topMargin = dp(8);
+                    sgmGamesContainer.addView(rowView, rlp);
+                }
+            }
+        };
+
+        sheet.setOnDismissListener(d -> {
+            if (rateSheetDialog == sheet) {
+                rateSheetDialog = null;
+                refreshSmartGameModeUi = null;
+            }
+        });
+        rateSheetDialog = sheet;
+        refreshSmartGameModeUi.run();
+        sheet.show();
+    }
+
+    private View buildSgmMetricTile(String label, TextView valueTv, TextView subTv, boolean rightMargin) {
+        LinearLayout tile = new LinearLayout(this);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setBackground(UiHelper.pillBg(this, 0xFF101829, 0xFF1E2D45, 14));
+        tile.setPadding(dp(10), dp(10), dp(10), dp(10));
+
+        TextView lbl = UiHelper.text(this, label, 10.5f, UiHelper.COL_DIM, UiHelper.TF_MEDIUM);
+        lbl.setSingleLine(true);
+        lbl.setEllipsize(TextUtils.TruncateAt.END);
+        tile.addView(lbl);
+
+        valueTv.setSingleLine(true);
+        valueTv.setAutoSizeTextTypeUniformWithConfiguration(11, 15, 1, TypedValue.COMPLEX_UNIT_SP);
+        LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        vlp.topMargin = dp(4);
+        tile.addView(valueTv, vlp);
+
+        subTv.setSingleLine(true);
+        subTv.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = dp(2);
+        tile.addView(subTv, slp);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        if (rightMargin) lp.rightMargin = dp(6);
+        tile.setLayoutParams(lp);
+        return tile;
+    }
+
+    private View buildSgmProfileRow(AppEntry entry, int globalDefault) {
+        int own = FpsApplier.getGameFps(this, entry.packageName);
+        boolean isCustom = own > 0;
+        int effective = FpsApplier.getEffectiveGameFps(this, entry.packageName);
+        int accent = UiHelper.getAccentColor(this);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(58));
+        row.setPadding(dp(12), dp(10), dp(12), dp(10));
+        row.setBackground(UiHelper.ripple(this, UiHelper.pillBg(this,
+            isCustom ? 0xFF102038 : UiHelper.COL_SURFACE_2,
+            isCustom ? UiHelper.alpha(accent, 0.45f) : UiHelper.COL_OUTLINE, 16), 16));
+        row.setOnClickListener(v -> showGameSheet(entry));
+
+        ImageView icon = new ImageView(this);
+        icon.setImageDrawable(entry.icon);
+        icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        icon.setContentDescription(entry.label);
+        icon.setClipToOutline(true);
+        icon.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(10));
+            }
+        });
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(38), dp(38));
+        ilp.rightMargin = dp(12);
+        row.addView(icon, ilp);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        TextView name = UiHelper.text(this, entry.label, 14f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        name.setSingleLine(true);
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        col.addView(name);
+
+        String profileText = isCustom
+            ? getString(R.string.profile_custom_badge, effective)
+            : getString(R.string.profile_global_badge, globalDefault);
+        TextView sub = UiHelper.text(this, profileText, 11.5f,
+            isCustom ? accent : UiHelper.COL_MUTED,
+            isCustom ? UiHelper.TF_MEDIUM : UiHelper.TF_REGULAR);
+        sub.setSingleLine(true);
+        sub.setEllipsize(TextUtils.TruncateAt.END);
+        sub.setPadding(0, dp(3), 0, 0);
+        col.addView(sub);
+        row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView badge = UiHelper.text(this, effective + "Hz", 11.5f,
+            isCustom ? accent : (effective > 60 ? UiHelper.COL_PRIMARY : UiHelper.COL_MUTED), UiHelper.TF_BOLD);
+        badge.setGravity(Gravity.CENTER);
+        badge.setPadding(dp(10), dp(5), dp(10), dp(5));
+        badge.setBackground(UiHelper.pillBg(this,
+            isCustom ? UiHelper.alpha(accent, 0.16f) : 0xFF141E30,
+            isCustom ? UiHelper.alpha(accent, 0.50f) : 0xFF283650, 99));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        blp.leftMargin = dp(8);
+        blp.rightMargin = dp(6);
+        row.addView(badge, blp);
+
+        row.addView(UiHelper.icon(this, R.drawable.ui_chevron, UiHelper.COL_DIM, 16));
+        return row;
     }
 
     private void showSettingsSheet() {
@@ -2118,6 +2603,9 @@ public class MainActivity extends Activity {
                 updateFilterChips();
                 refreshList();
                 refreshHomeGames();
+                if (refreshSmartGameModeUi != null) {
+                    refreshSmartGameModeUi.run();
+                }
             });
         }).start();
     }
@@ -2264,8 +2752,14 @@ public class MainActivity extends Activity {
         if (own > 0) {
             if (sb.length() > 0) sb.append("  \u00B7  ");
             int st = sb.length();
-            sb.append(getString(R.string.rate_custom_badge));
-            sb.setSpan(new ForegroundColorSpan(UiHelper.COL_CYAN), st, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sb.append(getString(R.string.profile_custom_badge, FpsApplier.getEffectiveGameFps(this, e.packageName)));
+            sb.setSpan(new ForegroundColorSpan(UiHelper.getAccentColor(this)), st, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sb.setSpan(new StyleSpan(Typeface.BOLD), st, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        } else if (selectedPackages.contains(e.packageName) || e.isGame) {
+            if (sb.length() > 0) sb.append("  \u00B7  ");
+            int st = sb.length();
+            sb.append(getString(R.string.profile_global_short));
+            sb.setSpan(new ForegroundColorSpan(UiHelper.COL_DIM), st, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return sb;
     }
@@ -2429,11 +2923,14 @@ public class MainActivity extends Activity {
             }
 
             if (isAdded || e.isGame) {
+                int ownFps = FpsApplier.getGameFps(MainActivity.this, e.packageName);
+                boolean isCustom = ownFps > 0;
                 int fps = resolveGameBadgeFps(e);
                 boolean high = fps > 60;
-                int pillFill = high ? 0xFF132D52 : 0xFF1A2334;
-                int pillStroke = high ? 0xFF254D85 : 0xFF2B384F;
-                int pillText = high ? UiHelper.COL_PRIMARY : 0xFF94A3B8;
+                int accent = UiHelper.getAccentColor(MainActivity.this);
+                int pillFill = isCustom ? UiHelper.alpha(accent, 0.18f) : (high ? 0xFF132D52 : 0xFF1A2334);
+                int pillStroke = isCustom ? UiHelper.alpha(accent, 0.55f) : (high ? 0xFF254D85 : 0xFF2B384F);
+                int pillText = isCustom ? accent : (high ? UiHelper.COL_PRIMARY : 0xFF94A3B8);
                 h.ratePill.setText(fps + "Hz");
                 h.ratePill.setTextColor(pillText);
                 h.ratePill.setBackground(UiHelper.ripple(MainActivity.this,
@@ -2475,15 +2972,18 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- game sheet
 
     private void showGameSheet(AppEntry e) {
+        if (gameSheetDialog != null && gameSheetDialog.isShowing()) {
+            gameSheetDialog.dismiss();
+        }
         GameCaps.Info caps = GameCaps.get(e.packageName);
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        final Dialog[] holder = new Dialog[1];
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         ImageView iv = new ImageView(this);
         iv.setImageDrawable(e.icon);
+        iv.setContentDescription(e.label);
         iv.setClipToOutline(true);
         iv.setOutlineProvider(new ViewOutlineProvider() {
             @Override
@@ -2507,15 +3007,27 @@ public class MainActivity extends Activity {
         TextView tagLine = UiHelper.text(this, "", 11.5f, UiHelper.COL_MUTED, UiHelper.TF_MEDIUM);
         tagLine.setPadding(0, dp(4), 0, 0);
         CharSequence badgeSeq = buildGameBadgeLine(e);
-        if (badgeSeq.length() > 0) {
-            tagLine.setText(badgeSeq);
-            hc.addView(tagLine);
-        } else {
-            tagLine.setVisibility(View.GONE);
-            hc.addView(tagLine);
-        }
+        tagLine.setText(badgeSeq);
+        tagLine.setVisibility(badgeSeq.length() > 0 ? View.VISIBLE : View.GONE);
+        hc.addView(tagLine);
         head.addView(hc, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         c.addView(head);
+
+        int globalDefault = FpsApplier.getEffectiveTargetFps(this);
+        TextView profileStatusPill = UiHelper.chip(this, "", UiHelper.getAccentColor(this));
+        LinearLayout.LayoutParams pslp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pslp.topMargin = dp(12);
+        c.addView(profileStatusPill, pslp);
+
+        TextView notManagedHint = UiHelper.text(this, getString(R.string.profile_not_managed_hint),
+            12f, UiHelper.COL_WARN, UiHelper.TF_REGULAR);
+        notManagedHint.setLineSpacing(dp(2), 1f);
+        notManagedHint.setPadding(dp(12), dp(8), dp(12), dp(8));
+        notManagedHint.setBackground(UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_WARN, 0.08f),
+            UiHelper.alpha(UiHelper.COL_WARN, 0.28f), 12));
+        notManagedHint.setVisibility(selectedPackages.contains(e.packageName) ? View.GONE : View.VISIBLE);
+        c.addView(notManagedHint, UiHelper.matchWrap(this, 10));
 
         TextView tip = UiHelper.text(this, caps != null ? caps.note : getString(R.string.dlg_tip_unknown),
             13.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
@@ -2524,17 +3036,16 @@ public class MainActivity extends Activity {
         c.addView(tip);
 
         TextView rateLabel = UiHelper.overline(this, getString(R.string.dlg_rate_title), UiHelper.COL_DIM);
-        rateLabel.setPadding(dp(2), dp(20), 0, dp(10));
+        rateLabel.setPadding(dp(2), dp(18), 0, dp(10));
         c.addView(rateLabel);
 
         final List<View> rateOptions = new ArrayList<>();
-        int globalDefault = FpsApplier.getEffectiveTargetFps(this);
 
         // Full-width "Global default" option so localized labels never truncate
         LinearLayout defaultOpt = new LinearLayout(this);
         defaultOpt.setOrientation(LinearLayout.HORIZONTAL);
         defaultOpt.setGravity(Gravity.CENTER_VERTICAL);
-        defaultOpt.setMinimumHeight(dp(46));
+        defaultOpt.setMinimumHeight(dp(48));
         defaultOpt.setPadding(dp(14), dp(10), dp(14), dp(10));
         defaultOpt.setTag(0);
         TextView defTitle = UiHelper.text(this, getString(R.string.rate_default_row, globalDefault),
@@ -2559,6 +3070,7 @@ public class MainActivity extends Activity {
                 13.5f, UiHelper.COL_MUTED, UiHelper.TF_BOLD);
             o.setGravity(Gravity.CENTER);
             o.setSingleLine(true);
+            o.setAutoSizeTextTypeUniformWithConfiguration(10, 14, 1, TypedValue.COMPLEX_UNIT_SP);
             o.setTag(rate);
             LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(0, dp(42), 1f);
             if (i > 0) olp.leftMargin = dp(4);
@@ -2566,6 +3078,52 @@ public class MainActivity extends Activity {
             rateOptions.add(o);
         }
         c.addView(seg, UiHelper.matchWrap(this, 10));
+
+        final TextView[] resetBtnHolder = new TextView[1];
+        Runnable updateProfileViews = () -> {
+            int own = FpsApplier.getGameFps(this, e.packageName);
+            boolean isCustom = own > 0;
+            int eff = FpsApplier.getEffectiveGameFps(this, e.packageName);
+            if (isCustom) {
+                UiHelper.setChip(this, profileStatusPill,
+                    getString(R.string.profile_status_custom, eff), UiHelper.getAccentColor(this));
+            } else {
+                UiHelper.setChip(this, profileStatusPill,
+                    getString(R.string.profile_status_default, globalDefault), UiHelper.COL_MUTED);
+            }
+            stylePerGameOptions(rateOptions, own);
+            CharSequence updatedBadge = buildGameBadgeLine(e);
+            tagLine.setText(updatedBadge);
+            tagLine.setVisibility(updatedBadge.length() > 0 ? View.VISIBLE : View.GONE);
+            if (resetBtnHolder[0] != null) {
+                resetBtnHolder[0].setVisibility(isCustom ? View.VISIBLE : View.GONE);
+            }
+        };
+
+        Runnable applyProfileChange = () -> {
+            updateProfileViews.run();
+            if (gamesAdapter != null) gamesAdapter.notifyDataSetChanged();
+            refreshHomeGames();
+            if (selectedPackages.contains(e.packageName)) {
+                applyNow(false, "Game profile");
+            } else if (refreshSmartGameModeUi != null) {
+                refreshSmartGameModeUi.run();
+            }
+        };
+
+        TextView resetDefaultBtn = UiHelper.button(this,
+            getString(R.string.profile_reset_default, globalDefault),
+            R.drawable.ui_refresh, false, v -> {
+                if (FpsApplier.getGameFps(this, e.packageName) == 0) return;
+                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                FpsApplier.setGameFps(this, e.packageName, 0);
+                applyProfileChange.run();
+                Toast.makeText(this, getString(R.string.game_rate_default, e.label), Toast.LENGTH_SHORT).show();
+                appendLog(e.packageName + " profile reset to global default");
+            });
+        ((LinearLayout.LayoutParams) resetDefaultBtn.getLayoutParams()).topMargin = dp(10);
+        resetBtnHolder[0] = resetDefaultBtn;
+        c.addView(resetDefaultBtn);
 
         View.OnClickListener ratePickListener = v -> {
             int val = (Integer) v.getTag();
@@ -2575,24 +3133,29 @@ public class MainActivity extends Activity {
                     FpsApplier.getSystemRefreshSetting(this), val), Toast.LENGTH_LONG).show();
                 return;
             }
+            if (val == FpsApplier.getGameFps(this, e.packageName)) {
+                return;
+            }
             v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
             FpsApplier.setGameFps(this, e.packageName, val);
-            stylePerGameOptions(rateOptions, val);
-            CharSequence updatedBadge = buildGameBadgeLine(e);
-            tagLine.setText(updatedBadge);
-            tagLine.setVisibility(updatedBadge.length() > 0 ? View.VISIBLE : View.GONE);
-            if (gamesAdapter != null) gamesAdapter.notifyDataSetChanged();
-            refreshHomeGames();
+            applyProfileChange.run();
             Toast.makeText(this, val == 0
                 ? getString(R.string.game_rate_default, e.label)
                 : getString(R.string.game_rate_saved, e.label, val), Toast.LENGTH_SHORT).show();
             appendLog(e.packageName + " rate " + (val == 0 ? "default" : val + "Hz"));
-            if (selectedPackages.contains(e.packageName)) applyNow(false, "Game rate");
         };
         for (View opt : rateOptions) {
             opt.setOnClickListener(ratePickListener);
         }
-        stylePerGameOptions(rateOptions, FpsApplier.getGameFps(this, e.packageName));
+        updateProfileViews.run();
+
+        final Dialog sheet = UiHelper.sheet(this, c);
+        sheet.setOnDismissListener(d -> {
+            if (gameSheetDialog == sheet) {
+                gameSheetDialog = null;
+            }
+        });
+        gameSheetDialog = sheet;
 
         final boolean currentlyAdded = selectedPackages.contains(e.packageName);
         TextView membershipBtn = UiHelper.button(this,
@@ -2600,7 +3163,7 @@ public class MainActivity extends Activity {
             currentlyAdded ? 0 : R.drawable.ui_add,
             !currentlyAdded,
             v -> {
-                holder[0].dismiss();
+                sheet.dismiss();
                 toggleAppSelection(e, !currentlyAdded);
             });
         if (currentlyAdded) {
@@ -2609,24 +3172,23 @@ public class MainActivity extends Activity {
                 UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_ERROR, 0.10f),
                     UiHelper.alpha(UiHelper.COL_ERROR, 0.32f), 18), 18));
         }
-        ((LinearLayout.LayoutParams) membershipBtn.getLayoutParams()).topMargin = dp(18);
+        ((LinearLayout.LayoutParams) membershipBtn.getLayoutParams()).topMargin = dp(14);
         c.addView(membershipBtn);
 
         TextView report = UiHelper.button(this, getString(R.string.check_game_help), R.drawable.ui_gauge, false, v -> {
-            holder[0].dismiss();
+            sheet.dismiss();
             showGameCheck(e);
         });
         ((LinearLayout.LayoutParams) report.getLayoutParams()).topMargin = dp(10);
         c.addView(report);
 
-        TextView close = UiHelper.button(this, getString(R.string.dlg_close), 0, false, v -> holder[0].dismiss());
+        TextView close = UiHelper.button(this, getString(R.string.dlg_close), 0, false, v -> sheet.dismiss());
         close.setBackground(UiHelper.ripple(this, null, 18));
         close.setTextColor(UiHelper.COL_MUTED);
         ((LinearLayout.LayoutParams) close.getLayoutParams()).topMargin = dp(4);
         c.addView(close);
 
-        holder[0] = UiHelper.sheet(this, c);
-        holder[0].show();
+        sheet.show();
     }
 
     private void stylePerGameOptions(List<View> opts, int selected) {
