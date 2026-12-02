@@ -147,6 +147,9 @@ public class MainActivity extends Activity {
     private HorizontalScrollView homeGamesScroll;
     private LinearLayout homeGamesRow;
     private TextView homeGamesEmpty;
+    private TextView smartGameModeStatus;
+    private TextView smartGameModeSub;
+    private FrameLayout smartGameModeBadge;
 
     // Rate settings sheet widgets (bound while sheet is open)
     private Dialog rateSheetDialog;
@@ -188,7 +191,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        UiHelper.setupEdgeToEdge(this);
         selectedPackages = FpsApplier.syncInstalledGames(this);
         if (FpsApplier.pruneUninstalledPackages(this)) {
             selectedPackages = FpsApplier.loadPackages(this);
@@ -239,6 +241,7 @@ public class MainActivity extends Activity {
         View bottomNav = buildBottomNav();
         root.addView(bottomNav);
         setContentView(root);
+        UiHelper.setupEdgeToEdge(this);
         applyEdgeInsets(root, tabContainer, bottomNav);
 
         int initialTab = savedInstanceState != null
@@ -595,6 +598,8 @@ public class MainActivity extends Activity {
         home.addView(healthSlot);
 
         home.addView(buildRefreshRateCard());
+        home.addView(buildDeviceInfoRow());
+        home.addView(buildSmartGameModeCard());
         home.addView(buildBackgroundServiceCard());
         home.addView(buildGameManagementCard());
         home.addView(buildQuickActionsCard());
@@ -625,7 +630,7 @@ public class MainActivity extends Activity {
         col.addView(sub);
         bar.addView(col);
 
-        bar.addView(headerIconBtn(R.drawable.ui_gear, R.string.cd_settings, v -> showRefreshRateSheet(false)));
+        bar.addView(headerIconBtn(R.drawable.ui_gear, R.string.cd_settings, v -> showSettingsSheet()));
         return bar;
     }
 
@@ -963,18 +968,115 @@ public class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.addView(quickMenuTile(R.drawable.ui_gauge, 0xFF0EA5E9, R.string.qm_refresh_rate, true,
             v -> showRefreshRateSheet(false)));
-        row.addView(quickMenuTile(R.drawable.ui_gamepad, 0xFF8B5CF6, R.string.qm_game_mgmt, true,
-            v -> {
-                setGamesFilter(FILTER_GAMES);
-                switchTab(TAB_GAMES);
-            }));
+        row.addView(quickMenuTile(R.drawable.ui_gamepad, 0xFF8B5CF6, R.string.smart_game_mode_title, true,
+            v -> showSmartGameModeSheet()));
         row.addView(quickMenuTile(R.drawable.ui_briefcase, 0xFF10B981, R.string.qm_extra_tools, true,
             v -> switchTab(TAB_STATS)));
-        row.addView(quickMenuTile(R.drawable.ui_info, 0xFFF59E0B, R.string.qm_about, false,
-            v -> switchTab(TAB_ABOUT)));
+        row.addView(quickMenuTile(R.drawable.ui_settings, 0xFFF59E0B, R.string.qm_settings, false,
+            v -> showSettingsSheet()));
         container.addView(row);
 
         return container;
+    }
+
+    private View buildDeviceInfoRow() {
+        LinearLayout row = UiHelper.card(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackground(UiHelper.pillBg(this, 0xFF0B1322, 0xFF19253B, 16));
+        row.setPadding(dp(14), dp(10), dp(14), dp(10));
+        row.setLayoutParams(UiHelper.matchWrap(this, 8));
+
+        // Column 1: Model
+        LinearLayout col1 = new LinearLayout(this);
+        col1.setOrientation(LinearLayout.HORIZONTAL);
+        col1.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView icPhone = UiHelper.icon(this, R.drawable.ui_phone, 0xFF38BDF8, 16);
+        ((LinearLayout.LayoutParams) icPhone.getLayoutParams()).rightMargin = dp(6);
+        col1.addView(icPhone);
+        TextView tvModel = UiHelper.text(this, Build.MODEL, 12f, 0xFFE2E8F0, UiHelper.TF_MEDIUM);
+        tvModel.setSingleLine(true);
+        tvModel.setEllipsize(TextUtils.TruncateAt.END);
+        col1.addView(tvModel);
+        row.addView(col1, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.2f));
+
+        // Column 2: System
+        LinearLayout col2 = new LinearLayout(this);
+        col2.setOrientation(LinearLayout.HORIZONTAL);
+        col2.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView icOs = UiHelper.icon(this, R.drawable.ui_os, 0xFF818CF8, 16);
+        ((LinearLayout.LayoutParams) icOs.getLayoutParams()).rightMargin = dp(6);
+        col2.addView(icOs);
+        TextView tvOs = UiHelper.text(this, UiHelper.conciseSystemVersion(), 12f, 0xFFCBD5E1, UiHelper.TF_REGULAR);
+        tvOs.setSingleLine(true);
+        tvOs.setEllipsize(TextUtils.TruncateAt.END);
+        col2.addView(tvOs);
+        row.addView(col2, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.1f));
+
+        // Column 3: Max panel rate
+        LinearLayout col3 = new LinearLayout(this);
+        col3.setOrientation(LinearLayout.HORIZONTAL);
+        col3.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        int maxHz = FpsApplier.getMaxSupportedFps(this);
+        TextView tvMax = UiHelper.text(this, maxHz + "Hz Max", 11.5f, 0xFF34D399, UiHelper.TF_BOLD);
+        tvMax.setPadding(dp(8), dp(3), dp(8), dp(3));
+        tvMax.setBackground(UiHelper.pillBg(this, 0x1A34D399, 0x4034D399, 99));
+        col3.addView(tvMax);
+        row.addView(col3, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        return row;
+    }
+
+    private View buildSmartGameModeCard() {
+        LinearLayout card = UiHelper.card(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        GradientDrawable cardBg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{0xFF0E1A2D, 0xFF121B2F});
+        cardBg.setCornerRadius(dp(20));
+        cardBg.setStroke(dp(1), 0xFF1D3557);
+        card.setBackground(UiHelper.ripple(this, cardBg, 20));
+        card.setPadding(dp(16), dp(13), dp(14), dp(13));
+        card.setLayoutParams(UiHelper.matchWrap(this, 10));
+
+        smartGameModeBadge = new FrameLayout(this);
+        smartGameModeBadge.setBackground(UiHelper.pillBg(this,
+            UiHelper.alpha(UiHelper.getAccentColor(this), 0.16f),
+            UiHelper.alpha(UiHelper.getAccentColor(this), 0.40f), 12));
+        ImageView gp = UiHelper.icon(this, R.drawable.ui_gamepad, UiHelper.getAccentColor(this), 22);
+        smartGameModeBadge.addView(gp, new FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(dp(44), dp(44));
+        blp.rightMargin = dp(14);
+        card.addView(smartGameModeBadge, blp);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        LinearLayout titleRow = new LinearLayout(this);
+        titleRow.setOrientation(LinearLayout.HORIZONTAL);
+        titleRow.setGravity(Gravity.CENTER_VERTICAL);
+        titleRow.addView(UiHelper.text(this, getString(R.string.smart_game_mode_title), 15.5f, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
+
+        smartGameModeStatus = UiHelper.text(this, "", 11.5f, UiHelper.getAccentColor(this), UiHelper.TF_BOLD);
+        smartGameModeStatus.setPadding(dp(8), dp(2), dp(8), dp(2));
+        smartGameModeStatus.setBackground(UiHelper.pillBg(this, 0x1A22D3EE, 0x4022D3EE, 99));
+        ((LinearLayout.LayoutParams) smartGameModeStatus.getLayoutParams()).leftMargin = dp(8);
+        titleRow.addView(smartGameModeStatus);
+        col.addView(titleRow);
+
+        smartGameModeSub = UiHelper.text(this, getString(R.string.smart_game_mode_desc), 12.5f, 0xFF9FB0C7, UiHelper.TF_REGULAR);
+        smartGameModeSub.setMaxLines(2);
+        smartGameModeSub.setEllipsize(TextUtils.TruncateAt.END);
+        smartGameModeSub.setPadding(0, dp(3), 0, 0);
+        col.addView(smartGameModeSub);
+        card.addView(col);
+
+        ImageView chevron = UiHelper.icon(this, R.drawable.ui_chevron, 0xFF94A3B8, 16);
+        card.addView(chevron);
+
+        card.setOnClickListener(v -> showSmartGameModeSheet());
+        return card;
     }
 
     private View quickMenuTile(int iconRes, int iconColor, int labelRes,
@@ -1052,6 +1154,27 @@ public class MainActivity extends Activity {
             }
             if (autoSwitch != null) {
                 autoSwitch.setContentDescription(serviceTitle.getText());
+            }
+        }
+
+        if (smartGameModeStatus != null && smartGameModeSub != null) {
+            int appCount = selectedPackages != null ? selectedPackages.size() : 0;
+            if (autoEnabled && pkFound) {
+                smartGameModeStatus.setText(getString(R.string.smart_game_mode_active, activeHz));
+                smartGameModeStatus.setTextColor(UiHelper.getAccentColor(this));
+                smartGameModeSub.setText(getString(R.string.smart_game_mode_desc));
+                if (smartGameModeBadge != null) {
+                    smartGameModeBadge.setBackground(UiHelper.pillBg(this,
+                        UiHelper.alpha(UiHelper.getAccentColor(this), 0.16f),
+                        UiHelper.alpha(UiHelper.getAccentColor(this), 0.40f), 12));
+                }
+            } else {
+                smartGameModeStatus.setText(R.string.smart_game_mode_paused);
+                smartGameModeStatus.setTextColor(UiHelper.COL_MUTED);
+                smartGameModeSub.setText(R.string.service_paused_sub_tap);
+                if (smartGameModeBadge != null) {
+                    smartGameModeBadge.setBackground(UiHelper.pillBg(this, 0xFF1E293B, 0xFF334155, 12));
+                }
             }
         }
 
@@ -1198,6 +1321,264 @@ public class MainActivity extends Activity {
             applyNow(false, "Manual tap");
             startCheck();
         }
+    }
+
+    private void showSmartGameModeSheet() {
+        if (rateSheetDialog != null && rateSheetDialog.isShowing()) {
+            rateSheetDialog.dismiss();
+        }
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = UiHelper.text(this, getString(R.string.smart_game_mode_title), 20, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        head.addView(UiHelper.chip(this, getString(R.string.smart_game_mode_sub), UiHelper.getAccentColor(this)));
+        content.addView(head);
+
+        TextView desc = UiHelper.text(this, getString(R.string.smart_game_mode_desc), 13, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        desc.setLineSpacing(dp(3), 1f);
+        desc.setPadding(0, dp(8), 0, dp(14));
+        content.addView(desc);
+
+        // Quick rate preset row
+        TextView presetLabel = UiHelper.overline(this, "Performance Mode Presets", UiHelper.COL_DIM);
+        presetLabel.setPadding(0, 0, 0, dp(8));
+        content.addView(presetLabel);
+
+        LinearLayout presets = new LinearLayout(this);
+        presets.setOrientation(LinearLayout.HORIZONTAL);
+        int[] presetRates = {120, 90, 60};
+        String[] presetNames = {"Max 120Hz", "Balanced 90Hz", "Battery 60Hz"};
+        for (int i = 0; i < 3; i++) {
+            final int rate = presetRates[i];
+            TextView btn = UiHelper.text(this, presetNames[i], 12.5f, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+            btn.setGravity(Gravity.CENTER);
+            btn.setPadding(dp(8), dp(10), dp(8), dp(10));
+            btn.setBackground(UiHelper.ripple(this, UiHelper.pillBg(this, 0xFF141F32, 0xFF233550, 14), 14));
+            btn.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                if (FpsApplier.isRateLocked(this, rate)) {
+                    Toast.makeText(this, getString(R.string.rate_locked, FpsApplier.getSystemRefreshSetting(this), rate), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                FpsApplier.setTargetFps(this, rate);
+                refreshDashboardState();
+                if (FpsApplier.isAutoEnabled(this)) syncServiceState(true);
+                applyNow(true, "Preset " + rate + "Hz");
+                Toast.makeText(this, "Applied " + rate + "Hz preset", Toast.LENGTH_SHORT).show();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < 2) lp.rightMargin = dp(6);
+            presets.addView(btn, lp);
+        }
+        content.addView(presets);
+
+        content.addView(UiHelper.divider(this, 0));
+
+        // Switches for background override & auto-add
+        Switch bgSwitch = UiHelper.styledSwitch(this);
+        bgSwitch.setChecked(FpsApplier.isAutoEnabled(this));
+        LinearLayout bgRow = UiHelper.row(this, R.drawable.ui_zap, UiHelper.getAccentColor(this),
+            getString(R.string.set_bg_title), getString(R.string.set_bg_sub), bgSwitch, null);
+        bgRow.setOnClickListener(v -> bgSwitch.toggle());
+        bgSwitch.setOnCheckedChangeListener((b, on) -> {
+            FpsApplier.setAutoEnabled(this, on);
+            syncServiceState(on);
+            refreshDashboardState();
+        });
+        content.addView(bgRow);
+        content.addView(UiHelper.divider(this, 58));
+
+        Switch addSwitch = UiHelper.styledSwitch(this);
+        addSwitch.setChecked(FpsApplier.isAutoAddGamesEnabled(this));
+        LinearLayout addRow = UiHelper.row(this, R.drawable.ui_gamepad, 0xFF8B5CF6,
+            getString(R.string.set_add_title), getString(R.string.set_add_sub), addSwitch, null);
+        addRow.setOnClickListener(v -> addSwitch.toggle());
+        addSwitch.setOnCheckedChangeListener((b, on) -> {
+            FpsApplier.setAutoAddGamesEnabled(this, on);
+            if (on) {
+                selectedPackages = FpsApplier.syncInstalledGames(this);
+                applyNow(false, "Auto-add on");
+            }
+        });
+        content.addView(addRow);
+        content.addView(UiHelper.divider(this, 58));
+
+        // Shortcut to Game Profiles
+        content.addView(UiHelper.row(this, R.drawable.ui_apps_grid, UiHelper.COL_CYAN,
+            getString(R.string.qa_profiles_title), getString(R.string.qa_profiles_sub), null, v -> {
+                if (rateSheetDialog != null) rateSheetDialog.dismiss();
+                switchTab(TAB_GAMES);
+            }));
+
+        rateSheetDialog = UiHelper.sheet(this, content);
+        rateSheetDialog.show();
+    }
+
+    private void showSettingsSheet() {
+        if (rateSheetDialog != null && rateSheetDialog.isShowing()) {
+            rateSheetDialog.dismiss();
+        }
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = UiHelper.text(this, getString(R.string.settings_title), 20, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        head.addView(UiHelper.chip(this, "v" + UiHelper.appVersion(this), UiHelper.getAccentColor(this)));
+        content.addView(head);
+
+        // Category 1: Gaming & Refresh Rate
+        TextView catGaming = UiHelper.overline(this, getString(R.string.settings_section_gaming), UiHelper.COL_DIM);
+        catGaming.setPadding(0, dp(12), 0, dp(4));
+        content.addView(catGaming);
+
+        int currentHz = FpsApplier.getEffectiveTargetFps(this);
+        TextView hzBadge = UiHelper.chip(this, currentHz + " Hz", UiHelper.getAccentColor(this));
+        LinearLayout rateRow = UiHelper.row(this, R.drawable.ui_gauge, UiHelper.getAccentColor(this),
+            getString(R.string.sheet_rate_title), getString(R.string.main_caption), hzBadge, v -> showRefreshRateSheet(false));
+        content.addView(rateRow);
+        content.addView(UiHelper.divider(this, 58));
+
+        Switch bgSwitch = UiHelper.styledSwitch(this);
+        bgSwitch.setChecked(FpsApplier.isAutoEnabled(this));
+        LinearLayout bgRow = UiHelper.row(this, R.drawable.ui_zap, 0xFF38BDF8,
+            getString(R.string.set_bg_title), getString(R.string.set_bg_sub), bgSwitch, null);
+        bgRow.setOnClickListener(v -> bgSwitch.toggle());
+        bgSwitch.setOnCheckedChangeListener((b, on) -> {
+            FpsApplier.setAutoEnabled(this, on);
+            syncServiceState(on);
+            refreshDashboardState();
+        });
+        content.addView(bgRow);
+        content.addView(UiHelper.divider(this, 58));
+
+        Switch addSwitch = UiHelper.styledSwitch(this);
+        addSwitch.setChecked(FpsApplier.isAutoAddGamesEnabled(this));
+        LinearLayout addRow = UiHelper.row(this, R.drawable.ui_gamepad, 0xFF818CF8,
+            getString(R.string.set_add_title), getString(R.string.set_add_sub), addSwitch, null);
+        addRow.setOnClickListener(v -> addSwitch.toggle());
+        addSwitch.setOnCheckedChangeListener((b, on) -> FpsApplier.setAutoAddGamesEnabled(this, on));
+        content.addView(addRow);
+
+        // Category 2: Appearance & Theme Customization
+        TextView catTheme = UiHelper.overline(this, getString(R.string.settings_section_appearance), UiHelper.COL_DIM);
+        catTheme.setPadding(0, dp(16), 0, dp(6));
+        content.addView(catTheme);
+
+        TextView accentTitle = UiHelper.text(this, getString(R.string.theme_accent_title), 14.5f, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
+        TextView accentSub = UiHelper.text(this, getString(R.string.theme_accent_sub), 12f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        accentSub.setPadding(0, dp(2), 0, dp(8));
+        content.addView(accentTitle);
+        content.addView(accentSub);
+
+        LinearLayout colorRow = new LinearLayout(this);
+        colorRow.setOrientation(LinearLayout.HORIZONTAL);
+        colorRow.setGravity(Gravity.CENTER_VERTICAL);
+        int[] accentThemes = {
+            com.zxhyper.app.config.AppPreferences.ACCENT_CYAN,
+            com.zxhyper.app.config.AppPreferences.ACCENT_BLUE,
+            com.zxhyper.app.config.AppPreferences.ACCENT_PURPLE,
+            com.zxhyper.app.config.AppPreferences.ACCENT_EMERALD
+        };
+        int[] accentColors = {
+            Color.parseColor("#22D3EE"),
+            Color.parseColor("#3B82F6"),
+            Color.parseColor("#8B5CF6"),
+            Color.parseColor("#10B981")
+        };
+        String[] accentNames = {
+            getString(R.string.theme_accent_cyan),
+            getString(R.string.theme_accent_blue),
+            getString(R.string.theme_accent_purple),
+            getString(R.string.theme_accent_emerald)
+        };
+        int curTheme = com.zxhyper.app.config.AppPreferences.getAccentTheme(this);
+        for (int i = 0; i < 4; i++) {
+            final int t = accentThemes[i];
+            final int col = accentColors[i];
+            final String name = accentNames[i];
+            boolean isSel = t == curTheme;
+
+            LinearLayout chip = new LinearLayout(this);
+            chip.setOrientation(LinearLayout.HORIZONTAL);
+            chip.setGravity(Gravity.CENTER);
+            chip.setPadding(dp(8), dp(8), dp(8), dp(8));
+            chip.setBackground(UiHelper.ripple(this,
+                UiHelper.pillBg(this, isSel ? UiHelper.alpha(col, 0.22f) : 0xFF141F32,
+                    isSel ? col : 0xFF233550, 14), 14));
+
+            View circle = new View(this);
+            circle.setBackground(UiHelper.pillBg(this, col, 0, 99));
+            chip.addView(circle, new LinearLayout.LayoutParams(dp(12), dp(12)));
+
+            TextView label = UiHelper.text(this, isSel ? "✓ " + name.split(" ")[0] : name.split(" ")[0],
+                11.5f, isSel ? col : UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+            label.setPadding(dp(4), 0, 0, 0);
+            chip.addView(label);
+
+            chip.setOnClickListener(v -> {
+                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                com.zxhyper.app.config.AppPreferences.setAccentTheme(this, t);
+                Toast.makeText(this, name + " selected", Toast.LENGTH_SHORT).show();
+                refreshDashboardState();
+                if (statsHelper != null) statsHelper.refresh();
+                switchTab(currentTab, false);
+                if (rateSheetDialog != null) rateSheetDialog.dismiss();
+            });
+
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < 3) clp.rightMargin = dp(6);
+            colorRow.addView(chip, clp);
+        }
+        content.addView(colorRow);
+
+        // Category 3: System & Permissions
+        TextView catSys = UiHelper.overline(this, getString(R.string.settings_section_system), UiHelper.COL_DIM);
+        catSys.setPadding(0, dp(16), 0, dp(4));
+        content.addView(catSys);
+
+        content.addView(UiHelper.row(this, R.drawable.ui_settings, UiHelper.COL_PRIMARY,
+            getString(R.string.stats_display_settings), getString(R.string.stats_display_settings_sub), null,
+            v -> UiHelper.openDisplaySettings(this)));
+        content.addView(UiHelper.divider(this, 58));
+
+        content.addView(UiHelper.row(this, R.drawable.ui_zap, 0xFFF59E0B,
+            getString(R.string.ob3_autostart), getString(R.string.about_appinfo_sub), null,
+            v -> UiHelper.openAutostart(this)));
+        content.addView(UiHelper.divider(this, 58));
+
+        content.addView(UiHelper.row(this, R.drawable.ui_info, 0xFF34D399,
+            getString(R.string.about_appinfo), getString(R.string.health_fix_battery), null,
+            v -> UiHelper.openAppInfo(this)));
+
+        // Category 4: Diagnostics & Privacy
+        TextView catPriv = UiHelper.overline(this, getString(R.string.settings_section_privacy), UiHelper.COL_DIM);
+        catPriv.setPadding(0, dp(16), 0, dp(4));
+        content.addView(catPriv);
+
+        Switch usageSwitch = UiHelper.styledSwitch(this);
+        usageSwitch.setChecked(FpsApplier.isUsageSharingEnabled(this));
+        LinearLayout usageRow = UiHelper.row(this, R.drawable.ui_info, UiHelper.COL_TEAL,
+            getString(R.string.set_usage_title), getString(R.string.set_usage_sub), usageSwitch, null);
+        usageRow.setOnClickListener(v -> usageSwitch.toggle());
+        usageSwitch.setOnCheckedChangeListener((b, on) -> FpsApplier.setUsageSharingEnabled(this, on));
+        content.addView(usageRow);
+        content.addView(UiHelper.divider(this, 58));
+
+        content.addView(UiHelper.row(this, R.drawable.ui_gauge, UiHelper.COL_CYAN,
+            getString(R.string.tool_tester), getString(R.string.tool_tester_sub), null, v -> {
+                if (rateSheetDialog != null) rateSheetDialog.dismiss();
+                startActivity(new Intent(this, FpsTesterActivity.class));
+            }));
+
+        rateSheetDialog = UiHelper.sheet(this, content);
+        rateSheetDialog.show();
     }
 
     private void updateSheetSegments() {
@@ -2389,8 +2770,19 @@ public class MainActivity extends Activity {
 
     private void syncServiceState(boolean enabled) {
         Intent svc = new Intent(this, Auto120Service.class);
-        if (enabled) startForegroundService(svc);
-        else stopService(svc);
+        try {
+            if (enabled) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    startForegroundService(svc);
+                } else {
+                    startService(svc);
+                }
+            } else {
+                stopService(svc);
+            }
+        } catch (Throwable t) {
+            Log.e(AppConfig.LOG_TAG, "Failed to sync service state", t);
+        }
     }
 
     private void applyNow(boolean animateBtn, String reason) {

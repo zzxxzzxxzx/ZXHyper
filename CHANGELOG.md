@@ -2,6 +2,26 @@
 
 All notable changes to **ZXHyper** (`com.zxhyper.app`) are documented in this file.
 
+## V2.1 - 2026-12-01
+- Fixed "app keeps stopping" crashes on Android 14+ by specifying explicit `RECEIVER_EXPORTED` flags for dynamically registered screen receivers in `Auto120Service`.
+- Added explicit `ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE` type specification for foreground service notifications on Android 14+ (API 34+).
+- Enclosed foreground service startup calls across `MainActivity.syncServiceState`, `BootReceiver`, `ZXHyperTileService`, and `ZXHyperWidget` in comprehensive exception guards to prevent unhandled `ForegroundServiceStartNotAllowedException` crashes.
+- Hardened `Auto120Service` lifecycle, periodic execution loop, and broadcast dispatches against background runtime exceptions.
+
+## V2.0 - 2026-12-01
+- Fixed fatal startup crash on Android 11+ (`NullPointerException: Attempt to invoke virtual method 'android.view.WindowInsetsController com.android.internal.policy.DecorView.getWindowInsetsController()' on a null object reference`).
+- Moved edge-to-edge system bar configuration in `MainActivity` to execute safely after `setContentView()`.
+- Hardened `UiHelper.setupEdgeToEdge` with defensive DecorView creation, null checks, and exception handling across API 26–36.
+- Preserved all existing core systems, features, and previous changelog entries.
+
+## V1.9 - 2026-12-01
+- Redesigned Home dashboard with Dark Graphite, Electric Blue, and Cyan styling, prominent circular refresh-rate gauge, real-time FPS graph, compact device hardware bar (Model, ROM/OS version, and panel max rate), and dedicated Smart Game Mode card.
+- Introduced Smart Game Mode: a unified central gaming control panel offering performance presets (Extreme 120Hz/144Hz, Balanced 90Hz, Battery 60Hz), one-tap auto-override, auto-add toggles, and direct Game Profile navigation.
+- Redesigned Statistics screen with clear separation between Display Refresh Rate (Hz) and real-time rendered frame delivery (FPS), and transformed broadcast session logs into a clean, modern Activity Timeline card with toggle for raw logs.
+- Added a full categorized Settings panel accessible from both header gear and Quick Actions, organized into Gaming & Refresh Rate, Appearance & Theme, System & Permissions, and Diagnostics & Privacy.
+- Added Dashboard Accent customization supporting Electric Cyan, Hyper Blue, Cyber Purple, and Emerald Mint theme accents saved to `AppPreferences`.
+- Preserved all core refresh-rate overrides, Xiaomi PowerKeeper/Joyose integration, background services, boot receivers, and package identity.
+
 ## V1.8 - 2026-12-01
 - Added `V` prefix to all version headings in `CHANGELOG.md`.
 - Incremented app version to `1.8` (`versionCode` `9`) and updated `ZXHyper.apk`.

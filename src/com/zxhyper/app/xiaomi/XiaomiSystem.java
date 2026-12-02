@@ -46,11 +46,15 @@ public final class XiaomiSystem {
 
     /** Sends the Joyose-compatible refresh-rate override broadcast to PowerKeeper. */
     public static void sendOverrideBroadcast(Context ctx, String targetPackage, int rate) {
-        Intent intent = new Intent(ACTION_OVERRIDE_GAME_FRESHRATE);
-        intent.putExtra(EXTRA_OVERRIDE_PKG_NAME, targetPackage);
-        intent.putExtra(EXTRA_OVERRIDE_FRESHRATE, rate);
-        intent.setPackage(POWERKEEPER_PKG);
-        ctx.sendBroadcast(intent);
+        try {
+            Intent intent = new Intent(ACTION_OVERRIDE_GAME_FRESHRATE);
+            intent.putExtra(EXTRA_OVERRIDE_PKG_NAME, targetPackage);
+            intent.putExtra(EXTRA_OVERRIDE_FRESHRATE, rate);
+            intent.setPackage(POWERKEEPER_PKG);
+            ctx.sendBroadcast(intent);
+        } catch (Throwable t) {
+            android.util.Log.e("ZXHyper", "Failed to send Joyose override broadcast", t);
+        }
     }
 
     /**

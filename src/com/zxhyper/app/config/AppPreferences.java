@@ -38,10 +38,24 @@ public final class AppPreferences {
     private static final String K_UPD_PROMPTED = "upd_prompted";
     private static final String K_UPD_SNOOZE = "upd_snooze_until";
 
+    public static final int ACCENT_CYAN = 0;
+    public static final int ACCENT_BLUE = 1;
+    public static final int ACCENT_PURPLE = 2;
+    public static final int ACCENT_EMERALD = 3;
+    private static final String KEY_THEME_ACCENT = "theme_accent";
+
     private AppPreferences() {}
 
     public static SharedPreferences prefs(Context ctx) {
         return ctx.getSharedPreferences(AppConfig.PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    public static int getAccentTheme(Context ctx) {
+        return prefs(ctx).getInt(KEY_THEME_ACCENT, ACCENT_CYAN);
+    }
+
+    public static void setAccentTheme(Context ctx, int theme) {
+        prefs(ctx).edit().putInt(KEY_THEME_ACCENT, theme).apply();
     }
 
     public static Set<String> loadPackages(Context ctx) {

@@ -72,6 +72,26 @@ public final class UiHelper {
 
     private UiHelper() {}
 
+    public static int getAccentColor(Context ctx) {
+        int theme = com.zxhyper.app.config.AppPreferences.getAccentTheme(ctx);
+        switch (theme) {
+            case com.zxhyper.app.config.AppPreferences.ACCENT_BLUE: return Color.parseColor("#3B82F6");
+            case com.zxhyper.app.config.AppPreferences.ACCENT_PURPLE: return Color.parseColor("#8B5CF6");
+            case com.zxhyper.app.config.AppPreferences.ACCENT_EMERALD: return Color.parseColor("#10B981");
+            default: return COL_CYAN;
+        }
+    }
+
+    public static int getAccentSecondary(Context ctx) {
+        int theme = com.zxhyper.app.config.AppPreferences.getAccentTheme(ctx);
+        switch (theme) {
+            case com.zxhyper.app.config.AppPreferences.ACCENT_BLUE: return Color.parseColor("#60A5FA");
+            case com.zxhyper.app.config.AppPreferences.ACCENT_PURPLE: return Color.parseColor("#A78BFA");
+            case com.zxhyper.app.config.AppPreferences.ACCENT_EMERALD: return Color.parseColor("#34D399");
+            default: return COL_PRIMARY;
+        }
+    }
+
     public static int dp(Activity act, float v) {
         return Math.round(v * act.getResources().getDisplayMetrics().density);
     }
@@ -94,26 +114,38 @@ public final class UiHelper {
     @SuppressWarnings("deprecation")
     public static void setupEdgeToEdge(Activity act) {
         Window w = act.getWindow();
+        if (w == null) return;
         w.setStatusBarColor(Color.TRANSPARENT);
         w.setNavigationBarColor(Color.TRANSPARENT);
         if (Build.VERSION.SDK_INT >= 29) {
-            w.setStatusBarContrastEnforced(false);
-            w.setNavigationBarContrastEnforced(false);
-        }
-        if (Build.VERSION.SDK_INT >= 30) {
-            w.setDecorFitsSystemWindows(false);
-            android.view.WindowInsetsController ctrl = w.getInsetsController();
-            if (ctrl != null) {
-                ctrl.setSystemBarsAppearance(0,
-                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                        | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            try {
+                w.setStatusBarContrastEnforced(false);
+                w.setNavigationBarContrastEnforced(false);
+            } catch (Throwable ignored) {
             }
-        } else {
-            View decor = w.getDecorView();
-            decor.setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        }
+        try {
+            View decor = w.peekDecorView();
+            if (decor == null) {
+                decor = w.getDecorView();
+            }
+            if (Build.VERSION.SDK_INT >= 30) {
+                w.setDecorFitsSystemWindows(false);
+                if (decor != null) {
+                    android.view.WindowInsetsController ctrl = decor.getWindowInsetsController();
+                    if (ctrl != null) {
+                        ctrl.setSystemBarsAppearance(0,
+                            android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                    }
+                }
+            } else if (decor != null) {
+                decor.setSystemUiVisibility(
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            }
+        } catch (Throwable ignored) {
         }
     }
 

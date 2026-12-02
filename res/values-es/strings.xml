@@ -326,4 +326,26 @@
     <string name="cd_clear_search">Limpiar búsqueda</string>
     <string name="cd_remove_game">Quitar %s</string>
     <string name="cd_add_game">Añadir %s</string>
+    <string name="smart_game_mode_title">Modo Smart Game</string>
+    <string name="smart_game_mode_sub">Controles de juego unificados</string>
+    <string name="smart_game_mode_active">Activo · %dHz</string>
+    <string name="smart_game_mode_paused">En pausa · En espera</string>
+    <string name="smart_game_mode_desc">Coordina overrides de PowerKeeper y perfiles de rendimiento.</string>
+    <string name="smart_game_mode_open">Configurar modo</string>
+    <string name="device_info_title">Dispositivo y hardware</string>
+    <string name="device_info_hardware">%1$s · %2$s · Máx %3$dHz</string>
+    <string name="activity_timeline_title">Línea de actividad</string>
+    <string name="activity_timeline_empty">No hay actividad registrada en esta sesión. Toca Comprobar override o activa el servicio para registrar eventos.</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_section_gaming">Juegos y Refresh Rate</string>
+    <string name="settings_section_appearance">Aspecto y tema</string>
+    <string name="settings_section_system">Sistema y permisos</string>
+    <string name="settings_section_privacy">Privacidad y diagnóstico</string>
+    <string name="theme_accent_title">Color de acento</string>
+    <string name="theme_accent_sub">Elige el color principal de la interfaz</string>
+    <string name="theme_accent_cyan">Cian eléctrico</string>
+    <string name="theme_accent_blue">Azul Hyper</string>
+    <string name="theme_accent_purple">Púrpura Cyber</string>
+    <string name="theme_accent_emerald">Verde esmeralda</string>
+    <string name="qm_settings">Ajustes\ny tema</string>
 </resources>

@@ -325,4 +325,26 @@
     <string name="cd_clear_search">Hapus pencarian</string>
     <string name="cd_remove_game">Hapus %s</string>
     <string name="cd_add_game">Tambah %s</string>
+    <string name="smart_game_mode_title">Mode Smart Game</string>
+    <string name="smart_game_mode_sub">Kontrol Game Terpadu</string>
+    <string name="smart_game_mode_active">Aktif · %dHz</string>
+    <string name="smart_game_mode_paused">Jeda · Siaga</string>
+    <string name="smart_game_mode_desc">Mengatur override refresh rate PowerKeeper dan profil performa.</string>
+    <string name="smart_game_mode_open">Atur Mode</string>
+    <string name="device_info_title">Perangkat &amp; Perangkat Keras</string>
+    <string name="device_info_hardware">%1$s · %2$s · Maks %3$dHz</string>
+    <string name="activity_timeline_title">Linimasa Aktivitas</string>
+    <string name="activity_timeline_empty">Belum ada aktivitas override di sesi ini. Ketuk Cek Override atau aktifkan layanan untuk merekam peristiwa.</string>
+    <string name="settings_title">Setelan</string>
+    <string name="settings_section_gaming">Game &amp; Refresh Rate</string>
+    <string name="settings_section_appearance">Tampilan &amp; Tema</string>
+    <string name="settings_section_system">Sistem &amp; Izin</string>
+    <string name="settings_section_privacy">Privasi &amp; Diagnostik</string>
+    <string name="theme_accent_title">Aksen Dasbor</string>
+    <string name="theme_accent_sub">Pilih warna aksen tema utama</string>
+    <string name="theme_accent_cyan">Electric Cyan</string>
+    <string name="theme_accent_blue">Hyper Blue</string>
+    <string name="theme_accent_purple">Cyber Purple</string>
+    <string name="theme_accent_emerald">Emerald Mint</string>
+    <string name="qm_settings">Setelan\n&amp; Tema</string>
 </resources>

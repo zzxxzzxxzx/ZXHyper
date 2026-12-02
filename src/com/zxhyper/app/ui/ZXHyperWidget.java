@@ -50,28 +50,42 @@ public class ZXHyperWidget extends AppWidgetProvider {
     @Override
     public void onReceive(Context ctx, Intent intent) {
         super.onReceive(ctx, intent);
+        if (intent == null) return;
         String action = intent.getAction();
-        if (AppConfig.ACTION_WIDGET_TOGGLE.equals(action)) {
-            boolean next = !FpsApplier.isAutoEnabled(ctx);
-            FpsApplier.setAutoEnabled(ctx, next);
-            Intent svc = new Intent(ctx, Auto120Service.class);
-            if (next) {
-                ctx.startForegroundService(svc);
-                FpsApplier.apply120Hz(ctx, FpsApplier.syncInstalledGames(ctx));
+        try {
+            if (AppConfig.ACTION_WIDGET_TOGGLE.equals(action)) {
+                boolean next = !FpsApplier.isAutoEnabled(ctx);
+                FpsApplier.setAutoEnabled(ctx, next);
+                Intent svc = new Intent(ctx, Auto120Service.class);
+                if (next) {
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        ctx.startForegroundService(svc);
+                    } else {
+                        ctx.startService(svc);
+                    }
+                    FpsApplier.apply120Hz(ctx, FpsApplier.syncInstalledGames(ctx));
+                } else {
+                    ctx.stopService(svc);
+                }
+            } else if (AppConfig.ACTION_WIDGET_NEXT_RATE.equals(action)) {
+                FpsApplier.setTargetFps(ctx, nextRate(ctx));
+                FpsApplier.apply120Hz(ctx, FpsApplier.loadPackages(ctx));
+                if (FpsApplier.isAutoEnabled(ctx)) {
+                    Intent svc = new Intent(ctx, Auto120Service.class);
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        ctx.startForegroundService(svc);
+                    } else {
+                        ctx.startService(svc);
+                    }
+                }
             } else {
-                ctx.stopService(svc);
+                return;
             }
-        } else if (AppConfig.ACTION_WIDGET_NEXT_RATE.equals(action)) {
-            FpsApplier.setTargetFps(ctx, nextRate(ctx));
-            FpsApplier.apply120Hz(ctx, FpsApplier.loadPackages(ctx));
-            if (FpsApplier.isAutoEnabled(ctx)) {
-                ctx.startForegroundService(new Intent(ctx, Auto120Service.class));
-            }
-        } else {
-            return;
+            ZXHyperTileService.requestTileSync(ctx);
+            updateAll(ctx);
+        } catch (Throwable t) {
+            android.util.Log.e(AppConfig.LOG_TAG, "Widget action failed", t);
         }
-        ZXHyperTileService.requestTileSync(ctx);
-        updateAll(ctx);
     }
 
     private static int nextRate(Context ctx) {

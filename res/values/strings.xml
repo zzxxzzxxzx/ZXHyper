@@ -333,4 +333,26 @@
     <string name="cd_clear_search">Clear search</string>
     <string name="cd_remove_game">Remove %s</string>
     <string name="cd_add_game">Add %s</string>
+    <string name="smart_game_mode_title">Smart Game Mode</string>
+    <string name="smart_game_mode_sub">Unified Gaming Controls</string>
+    <string name="smart_game_mode_active">Active · %dHz</string>
+    <string name="smart_game_mode_paused">Paused · Standby</string>
+    <string name="smart_game_mode_desc">Coordinates PowerKeeper refresh overrides and performance profiles.</string>
+    <string name="smart_game_mode_open">Configure Mode</string>
+    <string name="device_info_title">Device &amp; Hardware</string>
+    <string name="device_info_hardware">%1$s · %2$s · Max %3$dHz</string>
+    <string name="activity_timeline_title">Activity Timeline</string>
+    <string name="activity_timeline_empty">No override activity recorded in this session. Tap Check Override or toggle the service to log events.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_gaming">Gaming &amp; Refresh Rate</string>
+    <string name="settings_section_appearance">Appearance &amp; Theme</string>
+    <string name="settings_section_system">System &amp; Permissions</string>
+    <string name="settings_section_privacy">Privacy &amp; Diagnostics</string>
+    <string name="theme_accent_title">Dashboard Accent</string>
+    <string name="theme_accent_sub">Choose your primary theme highlight</string>
+    <string name="theme_accent_cyan">Electric Cyan</string>
+    <string name="theme_accent_blue">Hyper Blue</string>
+    <string name="theme_accent_purple">Cyber Purple</string>
+    <string name="theme_accent_emerald">Emerald Mint</string>
+    <string name="qm_settings">Settings\n&amp; Theme</string>
 </resources>
